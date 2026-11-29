@@ -93,7 +93,7 @@ metrics:
       {csv: data/grip.csv, column: 'grip_kg', date_column: date, kind: daily},
     ],
     hazard: {ref: 45.7, per: 5, hr: 0.862, combine: false,
-      cite: 'Leong DP et al. Lancet 2015;386:266-73 (PMID 25982160) の 1.16/5kg 低下の逆数。ref は体力・運動能力調査 令和7年度 40-44歳男性の平均 45.68kg（二次情報経由で統計数値表は未確認）。PURE は Jamar、国の調査はスメドレー式で計器が違う。FFMI・VO2max と相関するので余命年齢から外す'}}
+      cite: 'Leong DP et al. Lancet 2015;386:266-73 (PMID 25982160) の 1.16/5kg 低下の逆数。ref は体力・運動能力調査 令和7年度 表-1-1 の40-44歳男子の平均 45.68kg（SD 7.28、e-Stat statInfId 000040514896）。PURE は Jamar、国の調査はスメドレー式で計器が違う。FFMI・VO2max と相関するので余命年齢から外す'}}
   - {key: dexa, name: 'DEXA（骨密度・体組成）', section: 3, unit: '', sources: []}
   - {key: sleep_hours, name: '睡眠時間', section: 4, unit: '時間', sources: [
       {csv: reports/metrics_daily.csv, column: 'sleep_hours', date_column: date, kind: daily},
