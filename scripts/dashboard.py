@@ -58,6 +58,10 @@ INNERSCAN_CSV = project_root / 'data/healthplanet_innerscan.csv'
 SPO2_CSV = project_root / 'data/wearable/spo2.csv'
 NUTRITION_CSV = project_root / 'data/wearable/nutrition.csv'
 EXERCISE_CSV = project_root / 'data/googlehealth/exercise.csv'
+GRIP_CSV = project_root / 'data/grip.csv'
+# 握力のベースライン: 当日を除く直前の窓の中央値。点が足りない日は出さない（立ち上げ期に1-2点で帯を作らない）
+GRIP_BASE_DAYS = 28
+GRIP_BASE_MIN_POINTS = 7
 CSV_DIR = project_root / 'reports/dashboard'
 TOGGL_FOCUS_CSV = project_root / 'data/toggl/focus_entries.csv'
 METRICS_DAILY_CSV = project_root / 'reports/metrics_daily.csv'  # journal_skeleton.py が日次で全上書き
@@ -104,7 +108,7 @@ COLUMNS = {
               'cycling_min', 'cycling_hr', 'protein_g',
               'deep_min', 'light_min', 'rem_min', 'bed_h', 'wake_h', 'debt_h',
               'hrv', 'hrv_base', 'hrv_lo', 'hrv_hi', 'rhr', 'rhr_base', 'rhr_lo', 'rhr_hi',
-              'spo2_avg', 'spo2_min'],
+              'spo2_avg', 'spo2_min', 'grip', 'grip_base'],
     # 消耗品画面（lib/consumables.py）
     'consumables': consumables.ITEM_COLUMNS,
     'consumable_purchases': consumables.PURCHASE_COLUMNS,
@@ -238,7 +242,8 @@ def _sport_by_day(sessions, calc) -> dict:
 
 def build_daily(lo: dt.date, hi: dt.date, *, sleep_csv: Path = SLEEP_CSV,
                 innerscan_csv: Path = INNERSCAN_CSV, spo2_csv: Path = SPO2_CSV,
-                nutrition_csv: Path = NUTRITION_CSV, exercise_csv: Path = EXERCISE_CSV) -> list[dict]:
+                nutrition_csv: Path = NUTRITION_CSV, exercise_csv: Path = EXERCISE_CSV,
+                grip_csv: Path = GRIP_CSV) -> list[dict]:
     """body / sleep / mind 画面の日次表。データの無い日・指標は空セル（0にしない）
 
     体組成は body レポートと同じ healthplanet_innerscan.csv と body.prepare_body_df()。
@@ -254,6 +259,9 @@ def build_daily(lo: dt.date, hi: dt.date, *, sleep_csv: Path = SLEEP_CSV,
         comp = body.prepare_body_df(comp)
     spo2 = _by_date(spo2_csv)
     nut = _by_date(nutrition_csv)
+    grip = _by_date(grip_csv)
+    grip_series = (pd.to_numeric(grip['grip_kg'], errors='coerce').dropna()
+                   if 'grip_kg' in grip.columns else pd.Series(dtype=float))
     sessions = exercise_source.load_sessions(lo, hi, csv_path=exercise_csv)
     cycling = _sport_by_day(sessions, activity.calc_cycling_stats_for_period)
     vitals = {r['date']: {c['label']: c for c in r['vitals']}
@@ -294,6 +302,11 @@ def build_daily(lo: dt.date, hi: dt.date, *, sleep_csv: Path = SLEEP_CSV,
                     row[f'{key}_hi'] = round(c['baseline'] + c['std'], 1)
         row['spo2_avg'] = _num(spo2, day, 'avg_spo2')
         row['spo2_min'] = _num(spo2, day, 'min_spo2')
+        row['grip'] = _num(grip, day, 'grip_kg')
+        window = grip_series[(grip_series.index < day)
+                             & (grip_series.index >= day - dt.timedelta(days=GRIP_BASE_DAYS))]
+        if len(window) >= GRIP_BASE_MIN_POINTS:
+            row['grip_base'] = round(float(window.median()), 1)
         rows.append(row)
     return rows
 

@@ -446,6 +446,129 @@
       "description": "exercise.csv（platform 重複解決済み）。セッションの無い日は空白。欠測は空白（0にしない）。今日の行は途中。期間は右上の時間範囲で変える"
     },
     {
+      "id": 8,
+      "type": "timeseries",
+      "title": "握力 (kg)",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "type": "csv",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "http://files/daily.csv",
+          "columns": [
+            {
+              "selector": "date",
+              "text": "date",
+              "type": "timestamp",
+              "timestampFormat": "2006-01-02"
+            },
+            {
+              "selector": "grip",
+              "text": "握力",
+              "type": "number"
+            },
+            {
+              "selector": "grip_base",
+              "text": "ベースライン",
+              "type": "number"
+            }
+          ],
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "pointSize": 4,
+            "showPoints": "always",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ベースライン"
+            },
+            "properties": [
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "握力フォーム（data/grip.csv）。その朝の左右の最大値。ベースラインは当日を除く直前28日の中央値（7点未満の日は出さない）。末梢の疲れはベースラインからの低下で読む。測らなかった日は空白（0にしない）"
+    },
+    {
       "id": 7,
       "type": "timeseries",
       "title": "タンパク質 (g/日)",
@@ -454,10 +577,10 @@
         "uid": "dashboard-files"
       },
       "gridPos": {
-        "x": 0,
+        "x": 12,
         "y": 16,
-        "w": 24,
-        "h": 6
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {

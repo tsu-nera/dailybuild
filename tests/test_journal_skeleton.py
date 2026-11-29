@@ -659,3 +659,29 @@ def test_skeleton_omits_schedule_line_when_no_event(data_root, monkeypatch):
     # CSV が無い環境でも行を出さずに通る
     (data_root / 'data' / 'calendar' / 'events.csv').unlink()
     assert '**予定**' not in js.render_skeleton(dt.date(2026, 10, 14))
+
+
+# --- 握力（Issue #338） ---
+
+def test_metrics_daily_csv_grip_column_keeps_unmeasured_days_empty(metrics_root):
+    """握力を測らなかった日は 0 でなく空。grip.csv の無い日を捏造しない"""
+    _seed_metrics_sources(metrics_root)
+    (metrics_root / 'data').mkdir(exist_ok=True)
+    (metrics_root / 'data' / 'grip.csv').write_text(
+        'date,updated_at,grip_kg\n2026-09-01,2026-09-01 07:00:00,39.0\n'
+        '2026-09-03,2026-09-03 07:00:00,41.5\n', encoding='utf-8')
+    js.write_metrics_csv()
+
+    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    assert df.loc['2026-09-01', 'grip'] == 39.0
+    assert pd.isna(df.loc['2026-09-02', 'grip'])
+    assert df.loc['2026-09-03', 'grip'] == 41.5
+
+
+def test_metrics_daily_csv_without_grip_csv_has_empty_column(metrics_root):
+    _seed_metrics_sources(metrics_root)
+    js.write_metrics_csv()
+
+    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    assert 'grip' in df.columns
+    assert df['grip'].isna().all()

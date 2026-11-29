@@ -177,6 +177,8 @@ _SOURCE_PATHS = {
     # （Fitbit / HealthPlanet / Google Health）あるが統合しない方針なので、
     # レポートと違う経路を読むと骨組みとレポートで数字が食い違う
     'body': ('data/healthplanet_innerscan.csv', 'date'),
+    # 握力だけの1問フォーム（Issue #338）。値はその朝の左右の最大値
+    'grip': ('data/grip.csv', 'date'),
 }
 
 # (英語列名, 日本語ラベル, ソースキー, 値の取り出し方, 単位, 桁数)
@@ -196,6 +198,8 @@ _METRIC_SPECS = [
     ('body_fat', '体脂肪率', 'body', lambda d: d['body_fat_rate'], '%', 1),
     # BIA の筋肉量・体脂肪率の振れが水分の振れかを見分けるために並べる
     ('body_water', '体水分率', 'body', lambda d: d['body_water_rate'], '%', 1),
+    # 末梢の疲れ（#24）は普段の値からの低下で読む。HRV/RHR に映らない側の計器
+    ('grip', '握力', 'grip', lambda d: d['grip_kg'], 'kg', 1),
     ('mind_score', '主観 mind', 'man', lambda d: d['mind_score'], '', 1),
     ('body_score', '主観 body', 'man', lambda d: d['body_score'], '', 1),
     ('head_score', '主観 head', 'man', lambda d: d['head_score'], '', 1),
@@ -240,6 +244,7 @@ def _load_sources(lo, hi) -> dict:
         'man': _read(*_SOURCE_PATHS['man']),
         'eve': _read(*_SOURCE_PATHS['eve']),
         'body': _read(*_SOURCE_PATHS['body']),
+        'grip': _read(*_SOURCE_PATHS['grip']),
         'tdf': tdf,
     }
 
