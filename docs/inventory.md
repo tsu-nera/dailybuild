@@ -10,7 +10,7 @@ dailybuild-private の `data/inventory/` に、持ち物まわりの台帳を全
 | `purchase_rules.csv` | 注文の行 → 品目 の規則 | ここ | agent |
 | `stocktake.csv` | 棚卸し1回の1品目（`date, key, quantity, note`） | ここ（Notion の `量` が変わった日の行は同期が足す） | `notion_consumables.py fetch`・agent（本人が言った残量を書く） |
 
-店の注文そのものは `data/purchases/<店>.csv`（取り込みスクリプトが書く生データ）。店頭で買った分は
+店の注文そのものは `data/purchases/<店>.csv`（取り込みスクリプトが書く生データ）。Amazon はデータ開示の `amazon.csv` に、開示に無い新しい注文を `gmail.csv`（注文確認メール）から足して読む。店頭で買った分は
 `data/purchases/store.csv`（`date, order_id, shop, item, quantity, price, jan`。agent がレシートから書く。`price` はレシートの表示価格のまま＝業務スーパーは税抜）。
 
 ## 消耗品のデータモデル

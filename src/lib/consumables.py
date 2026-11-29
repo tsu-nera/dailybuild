@@ -48,8 +48,16 @@ def _orders(source: str, shop, df: pd.DataFrame, item: str, yen) -> pd.DataFrame
 
 
 def _amazon(path: Path) -> pd.DataFrame:
+    """データ開示（amazon.csv）に、同じ場所の gmail.csv の Amazon の注文のうち開示に無いものを足す。
+    開示は取り直すまで止まっているので、新しい注文は注文確認メール由来の gmail.csv にしか無い。price はどちらも行の合計"""
     df = pd.read_csv(path, dtype=str)
     df = df[df['status'] != 'Cancelled']
+    mail = path.with_name('gmail.csv')
+    if mail.exists():
+        m = pd.read_csv(mail, dtype=str)
+        m = m[m['shop'].str.lower().str.contains('amazon') & m['asin'].notna()]
+        m = m[~m['order_id'].isin(df['order_id'])]
+        df = pd.concat([df, m[['order_date', 'order_id', 'asin', 'item', 'quantity', 'price']]], ignore_index=True)
     return _orders('amazon', 'Amazon', df, 'item', df['price'].astype(float))
 
 
