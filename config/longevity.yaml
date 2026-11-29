@@ -8,7 +8,11 @@
 # sources が空の指標は「未測定」。網羅表に空欄の行として出る。測り始めたら source を足すだけ。
 # column が CSV に無いときはビルドが例外で止まる（typo が黙って未測定に見えるのを防ぐ）。
 # data/healthplanet_innerscan.csv の ffmi は計算列で、読むときに lib 側が足す。
-# public リポジトリなので値は書かない。
+# 指標の任意項目 hazard: 余命の差（longevity_lifespan.csv）の計算に使うハザード比。
+#   ref: 基準値 / per: 刻み / hr: 値が ref から per 上がるごとの HR / cite: 出典 / clamp: [下限, 上限]（どちらも null 可）
+#   HR = hr ** ((clamp(value) - ref) / per)。研究の範囲外への直線外挿を clamp で止める。
+# 生命表は config/life_table.csv（出典は先頭の # 行）。
+# public リポジトリなので個人の値は書かない（hazard の ref は母集団の基準値）。
 
 metrics:
   - {key: body_age, card: true, name: '体内年齢', section: 0, unit: '歳', sources: [
@@ -18,10 +22,14 @@ metrics:
   - {key: dunedinpace, name: 'DunedinPACE', section: 0, unit: '', sources: []}
   - {key: vo2max, card: true, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
       {csv: data/wearable/cardio_score.csv, column: 'vo2_max', date_column: date, kind: daily},
-    ]}
+    ],
+    hazard: {ref: 35, per: 3.5, hr: 0.87, clamp: [null, 45.5],
+      cite: 'Kodama S et al. JAMA 2009;301(19):2024-35 (PMID 19454641). ref は身体活動基準2013 の40-59歳男性の基準 10 METs（平均ではない）'}}
   - {key: rhr, card: true, name: '安静時心拍', section: 1, unit: 'bpm', sources: [
       {csv: reports/metrics_daily.csv, column: 'rhr', date_column: date, kind: daily},
-    ]}
+    ],
+    hazard: {ref: 65, per: 10, hr: 1.09,
+      cite: 'Zhang D et al. CMAJ 2016;188(3):E53 (PMID 26598376)。感度: Aune D et al. NMCD 2017 (PMID 28552551) は 1.17。ref は仮（出典なし）'}}
   - {key: hrv, card: true, name: 'HRV', section: 1, unit: 'ms', sources: [
       {csv: reports/metrics_daily.csv, column: 'hrv', date_column: date, kind: daily},
     ]}
@@ -29,7 +37,9 @@ metrics:
       {csv: data/healthplanet_bp.csv, column: 'bp_systolic', date_column: date, kind: daily},
       {csv: data/checkup.csv, column: '収縮期血圧', date_column: date, kind: point},
       {csv: data/blood_donation.csv, column: '血圧（最高）', date_column: date, kind: point},
-    ]}
+    ],
+    hazard: {ref: 125, per: 10, hr: 1.149, clamp: [115, null],
+      cite: 'Ettehad D et al. Lancet 2016;387:957-67 (PMID 26724178) の 0.87/10mmHg の逆数。下限115 は Lewington 2002。Brunström & Carlberg JAMA Intern Med 2018 は SBP<140 の一次予防で全死亡効果なし。ref は仮（国民健康・栄養調査の40代男性平均に差し替える）'}}
   - {key: bp_diastolic, name: '拡張期血圧', section: 1, unit: 'mmHg', sources: [
       {csv: data/healthplanet_bp.csv, column: 'bp_diastolic', date_column: date, kind: daily},
       {csv: data/checkup.csv, column: '拡張期血圧', date_column: date, kind: point},

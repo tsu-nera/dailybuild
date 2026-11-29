@@ -12,6 +12,9 @@ source の任意項目:
 適用の順は where → 数値化 → scale → point の同日重複の除去。where より先に重複を落とすと、
 同じ日の右目と左目が1行に潰れる。
 csv が ~/ で始まるときはリポジトリ外のファイル（resolve 側で扱う）。
+
+指標の任意項目 hazard（ref / per / hr / cite、任意で clamp）は余命の差の計算用（build_lifespan）。
+生命表は config/life_table.csv（age,qx。先頭の # 行は出典のコメント）。
 """
 
 import datetime as dt
@@ -27,6 +30,7 @@ from lib.forms_registry import RegistryError
 from lib.meditation import ARTIFACT_MAX_PCT
 
 LONGEVITY_YAML = Path(__file__).resolve().parents[2] / 'config' / 'longevity.yaml'
+LIFE_TABLE_CSV = Path(__file__).resolve().parents[2] / 'config' / 'life_table.csv'
 
 CATALOG_COLUMNS = ['section', 'key', 'name', 'unit', 'last_date', 'count']
 LABS_COLUMNS = ['date', 'key', 'name', 'value', 'unit', 'source']
@@ -34,10 +38,15 @@ LABS_COLUMNS = ['date', 'key', 'name', 'value', 'unit', 'source']
 NOW_COLUMNS = ['section', 'key', 'name', 'unit', 'value', 'date', 'prev_value', 'prev_date', 'basis',
                'label', 'prev_label']  # label はカードの見出し（短い日付つき）
 NOW_WINDOW_DAYS = 30
+# 余命の表。先頭行は生命表の平均余命（reach_year = 今年 + 余命）、続けて hazard を持つ指標1行ずつ。合計行は無い
+LIFESPAN_COLUMNS = ['key', 'name', 'unit', 'value', 'date', 'ref', 'clamped', 'hr', 'life_diff',
+                    'reach_year', 'cite']
 
 KINDS = ('daily', 'point')
 METRIC_FIELDS = ('key', 'name', 'section', 'unit', 'sources')
-METRIC_OPTIONAL = ('card',)
+METRIC_OPTIONAL = ('card', 'hazard')
+HAZARD_FIELDS = ('ref', 'per', 'hr', 'cite')
+HAZARD_OPTIONAL = ('clamp',)
 SOURCE_FIELDS = ('csv', 'column', 'date_column', 'kind')
 SOURCE_OPTIONAL = ('where', 'scale')
 
@@ -68,6 +77,15 @@ class Source:
 
 
 @dataclass(frozen=True)
+class Hazard:
+    ref: float
+    per: float
+    hr: float
+    cite: str
+    clamp: tuple[float | None, float | None] = (None, None)
+
+
+@dataclass(frozen=True)
 class Metric:
     key: str
     name: str
@@ -75,6 +93,7 @@ class Metric:
     unit: str
     sources: tuple[Source, ...]
     card: bool = False
+    hazard: Hazard | None = None
 
 
 @dataclass(frozen=True)
@@ -114,6 +133,29 @@ def _parse_source(entry, where) -> Source:
                   scale=None if scale is None else float(scale))
 
 
+def _is_number(v) -> bool:
+    return isinstance(v, int | float) and not isinstance(v, bool)
+
+
+def _parse_hazard(entry, where) -> Hazard:
+    if not isinstance(entry, dict):
+        raise RegistryError(f'{where}: マッピングではない')
+    _check_fields(where, entry, HAZARD_FIELDS, HAZARD_OPTIONAL)
+    for field in ('ref', 'per', 'hr'):
+        if not _is_number(entry[field]):
+            raise RegistryError(f'{where}: {field} は数値: {entry[field]!r}')
+    if entry['per'] == 0 or entry['hr'] <= 0:
+        raise RegistryError(f'{where}: per は0以外、hr は正の数')
+    if not isinstance(entry['cite'], str) or not entry['cite']:
+        raise RegistryError(f'{where}: cite は空でない文字列')
+    clamp = entry.get('clamp', [None, None])
+    if (not isinstance(clamp, list) or len(clamp) != 2
+            or not all(c is None or _is_number(c) for c in clamp)):
+        raise RegistryError(f'{where}: clamp は [下限, 上限]（null 可）: {clamp!r}')
+    return Hazard(ref=entry['ref'], per=entry['per'], hr=entry['hr'], cite=entry['cite'],
+                  clamp=(clamp[0], clamp[1]))
+
+
 def _parse(entry, index) -> Metric:
     where = f'metrics[{index}]'
     if not isinstance(entry, dict):
@@ -134,8 +176,9 @@ def _parse(entry, index) -> Metric:
     if not isinstance(sources, list):
         raise RegistryError(f'{where}: sources はリスト（未測定は空リスト）')
     parsed = tuple(_parse_source(s, f'{where}.sources[{i}]') for i, s in enumerate(sources))
+    hazard = _parse_hazard(entry['hazard'], f'{where}.hazard') if 'hazard' in entry else None
     return Metric(key=entry['key'], name=entry['name'], section=section,
-                  unit=entry['unit'], sources=parsed, card=entry.get('card', False))
+                  unit=entry['unit'], sources=parsed, card=entry.get('card', False), hazard=hazard)
 
 
 def load_registry(path: Path = LONGEVITY_YAML) -> list[Metric]:
@@ -272,32 +315,99 @@ def build_now(metrics: list[Metric], observations: dict[str, list[Observation]],
         rows.append({'section': 0, 'key': 'age', 'name': '暦年齢', 'unit': '歳', 'value': age,
                      'date': today.isoformat() if today else None, 'prev_value': None,
                      'prev_date': None, 'basis': '暦', 'label': '暦年齢', 'prev_label': None})
-    span = dt.timedelta(days=NOW_WINDOW_DAYS - 1)
     for m in sorted(metrics, key=lambda m: m.section):
         if not m.card:
             continue
-        obs = observations.get(m.key, [])
         row = {c: None for c in NOW_COLUMNS}
         row.update(section=m.section, key=m.key, name=m.name, unit=m.unit)
-        daily = [o for o in obs if o.kind == 'daily']
-        if daily:
-            end = max(o.date for o in daily)
-            prev_end = end - dt.timedelta(days=365)
-            row.update(
-                value=_mean([o.value for o in daily if end - span <= o.date <= end]),
-                date=end.isoformat(),
-                prev_value=_mean([o.value for o in daily if prev_end - span <= o.date <= prev_end]),
-                prev_date=prev_end.isoformat(), basis=f'{NOW_WINDOW_DAYS}日平均',
-                label=f'直近 〜{end.month}/{end.day}', prev_label='1年前')
-        elif obs:
-            by_date: dict[dt.date, float] = {}
-            for o in sorted(obs, key=lambda o: o.date):
-                by_date.setdefault(o.date, o.value)  # 同じ日に複数の source があれば先の値
-            dates = sorted(by_date)
-            row.update(value=by_date[dates[-1]], date=dates[-1].isoformat(), basis='検査',
-                       label=_ymd(dates[-1]))
-            if len(dates) > 1:
-                row.update(prev_value=by_date[dates[-2]], prev_date=dates[-2].isoformat(),
-                           prev_label=f'前回 {_ymd(dates[-2])}')
+        row.update(_current_value(observations.get(m.key, [])))
+        rows.append(row)
+    return rows
+
+
+def _current_value(obs: list[Observation]) -> dict:
+    """指標の「今の値」。build_now の value / date / prev_* / basis / label を dict で返す（観測なしは空 dict）"""
+    span = dt.timedelta(days=NOW_WINDOW_DAYS - 1)
+    daily = [o for o in obs if o.kind == 'daily']
+    if daily:
+        end = max(o.date for o in daily)
+        prev_end = end - dt.timedelta(days=365)
+        return dict(
+            value=_mean([o.value for o in daily if end - span <= o.date <= end]),
+            date=end.isoformat(),
+            prev_value=_mean([o.value for o in daily if prev_end - span <= o.date <= prev_end]),
+            prev_date=prev_end.isoformat(), basis=f'{NOW_WINDOW_DAYS}日平均',
+            label=f'直近 〜{end.month}/{end.day}', prev_label='1年前')
+    if obs:
+        by_date: dict[dt.date, float] = {}
+        for o in sorted(obs, key=lambda o: o.date):
+            by_date.setdefault(o.date, o.value)  # 同じ日に複数の source があれば先の値
+        dates = sorted(by_date)
+        out = dict(value=by_date[dates[-1]], date=dates[-1].isoformat(), basis='検査',
+                   label=_ymd(dates[-1]))
+        if len(dates) > 1:
+            out.update(prev_value=by_date[dates[-2]], prev_date=dates[-2].isoformat(),
+                       prev_label=f'前回 {_ymd(dates[-2])}')
+        return out
+    return {}
+
+
+def load_life_table(path: Path = LIFE_TABLE_CSV) -> dict[int, float]:
+    """生命表（age → qx）。# で始まる行は出典のコメント"""
+    df = pd.read_csv(path, comment='#')
+    return {int(a): float(q) for a, q in zip(df['age'], df['qx'])}
+
+
+def life_expectancy(age: int, hr: float = 1.0, table: dict[int, float] | None = None) -> float:
+    """age 歳の平均余命（年）。各年の死亡率 q を q' = 1 - (1 - q) ** hr に直す（比例ハザード）
+
+    生存人年は年央近似（l × (1 - q'/2)）。最終年齢は q = 1。
+    """
+    table = load_life_table() if table is None else table
+    last = max(table)
+    surv, total = 1.0, 0.0
+    for a in range(age, last + 1):
+        q = table[a] if a < last else 1.0
+        q = 1 - (1 - q) ** hr
+        total += surv * (1 - q / 2)
+        surv *= 1 - q
+    return total
+
+
+def _clamp(value: float, lo: float | None, hi: float | None) -> float:
+    if lo is not None:
+        value = max(value, lo)
+    if hi is not None:
+        value = min(value, hi)
+    return value
+
+
+def build_lifespan(metrics: list[Metric], observations: dict[str, list[Observation]],
+                   age: int | None, today: dt.date) -> list[dict]:
+    """生命表の平均余命と、hazard を持つ指標ごとの余命の差。合計行は作らない（指標どうしが相関する）
+
+    余命の差 = e(age; HR) - e(age; 1)、HR = hr ** ((clamp(value) - ref) / per)。
+    値の無い指標は value / hr / life_diff が None（0 にしない）。age が無ければ空。
+    """
+    if age is None:
+        return []
+    table = load_life_table()
+    base = life_expectancy(age, 1.0, table)
+    rows = [{**{c: None for c in LIFESPAN_COLUMNS}, 'key': 'life_expectancy',
+             'name': '平均余命（生命表）', 'unit': '年', 'value': round(base, 2),
+             'date': today.isoformat(), 'reach_year': int(round(today.year + base))}]
+    for m in sorted(metrics, key=lambda m: m.section):
+        hz = m.hazard
+        if hz is None:
+            continue
+        row = {c: None for c in LIFESPAN_COLUMNS}
+        row.update(key=m.key, name=m.name, unit=m.unit, ref=hz.ref, cite=hz.cite)
+        cur = _current_value(observations.get(m.key, []))
+        value = cur.get('value')
+        if value is not None:
+            clamped = _clamp(value, *hz.clamp)
+            hr = hz.hr ** ((clamped - hz.ref) / hz.per)
+            row.update(value=value, date=cur['date'], clamped=round(clamped, 2), hr=round(hr, 3),
+                       life_diff=round(life_expectancy(age, hr, table) - base, 2))
         rows.append(row)
     return rows

@@ -87,6 +87,14 @@ def test_missing_source_field_rejected(tmp_path, field):
         load_registry(write_registry(tmp_path, [entry]))
 
 
+@pytest.mark.parametrize('field', ['ref', 'per', 'hr', 'cite'])
+def test_missing_hazard_field_rejected(tmp_path, field):
+    hazard = {'ref': 1, 'per': 1, 'hr': 1.1, 'cite': 'x'}
+    entry = {**ENTRY, 'hazard': {k: v for k, v in hazard.items() if k != field}}
+    with pytest.raises(RegistryError, match='必須項目'):
+        load_registry(write_registry(tmp_path, [entry]))
+
+
 def test_unknown_field_rejected(tmp_path):
     with pytest.raises(RegistryError, match='未知'):
         load_registry(write_registry(tmp_path, [{**ENTRY, 'extra': 1}]))

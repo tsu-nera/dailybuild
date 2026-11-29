@@ -13,7 +13,7 @@ freshness）としても reports/dashboard/ へ全上書きで書く（docs/graf
 消耗品画面用の consumables.csv / consumable_purchases.csv（lib/consumables.py）、
 お金の画面用の assets.csv / assets_now.csv / goods.csv（lib/assets.py）と balances_daily.csv / balances_now.csv（lib/balances.py）、
 瞑想の画面用の meditation_{daily,weeks,now,muse,eval}.csv（lib/meditation.py。muse・eval は satoru の session_log）、
-老化の画面用の longevity_{catalog,monthly,labs,now}.csv（lib/longevity.py。台帳は config/longevity.yaml）、
+老化の画面用の longevity_{catalog,monthly,labs,now,lifespan}.csv（lib/longevity.py。台帳は config/longevity.yaml）、
 時間の画面用の time_daily.csv（lib/toggl/summary.py）を書く。
 計算はここに1本で、Grafana 側では集計も判定もしない。習慣の行（goals_list）の日数だけは
 lib/habits/weekly.py が数え、ここでは並べるだけ（数え方を habits_daily.csv に1本化するため）。
@@ -135,6 +135,7 @@ COLUMNS = {
     'longevity_monthly': ['month'] + longevity.monthly_keys(longevity.load_registry()),
     'longevity_labs': longevity.LABS_COLUMNS,
     'longevity_now': longevity.NOW_COLUMNS,
+    'longevity_lifespan': longevity.LIFESPAN_COLUMNS,
     # 時間の画面（lib/toggl/summary.py）。1行1日1プロジェクト。Grafana が時間範囲で絞って足す
     'time_daily': toggl_summary.COLUMNS,
 }
@@ -369,7 +370,7 @@ WEEKDAYS = 5
 
 
 def longevity_tables(today: dt.date) -> dict[str, list[dict]]:
-    """老化の画面の3表。台帳の読み込み・計算は lib/longevity.py"""
+    """老化の画面の表。台帳の読み込み・計算は lib/longevity.py"""
     metrics = longevity.load_registry()
 
     def resolve(rel: str) -> Path:
@@ -382,7 +383,8 @@ def longevity_tables(today: dt.date) -> dict[str, list[dict]]:
     return {'longevity_catalog': longevity.build_catalog(metrics, obs),
             'longevity_monthly': longevity.build_monthly(metrics, obs, today),
             'longevity_labs': longevity.build_labs(metrics, obs),
-            'longevity_now': longevity.build_now(metrics, obs, _age(today), today)}
+            'longevity_now': longevity.build_now(metrics, obs, _age(today), today),
+            'longevity_lifespan': longevity.build_lifespan(metrics, obs, _age(today), today)}
 
 
 def _age(today: dt.date) -> int | None:

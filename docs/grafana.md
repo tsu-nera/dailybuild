@@ -30,7 +30,7 @@ Toggl Focus の習慣（クライアント `良い習慣` / `悪い習慣` の�
 | `early-rising` | habits | 早起き | 今週の睡眠・入床/離床の達成・負債、夜ごと・週ごとの推移 | 週単位の表 |
 | `meditation` | habits | 瞑想 | 1日ごとの時間、週ごとの合計・回数（棒は月曜の位置）、1回ごとの記録（Toggl Focus の「瞑想」、`lib/meditation.py`） | 90日 |
 | `time` | habits | 時間 | Toggl のサマリーレポートの初期表示に近い（日ごとのプロジェクト別の積み上げ・プロジェクト別の円と表）。Toggl Focus の全エントリ（睡眠などの自動エントリも含む）を時間範囲で絞って足す（`lib/toggl/summary.py`） | 今週 |
-| `longevity` | health | 老化 | 区画別の老化の指標（台帳 `config/longevity.yaml`）。網羅表（区画0〜9）と、区画0〜8の折りたたみ行に月次の線・検査値の点と表（区画9は測っている指標が無く網羅表だけ）。PAF は satoru の session_log をリポジトリ外から直接読む | 10年 |
+| `longevity` | health | 老化 | 区画別の老化の指標（台帳 `config/longevity.yaml`）。網羅表（区画0〜9）と、区画0〜8の折りたたみ行に月次の線・検査値の点と表（区画9は測っている指標が無く網羅表だけ）。PAF は satoru の session_log をリポジトリ外から直接読む。上段に生命表の平均余命と指標ごとの余命の差（`longevity_lifespan`。画面への追加は merge 後に API でライブ編集） | 10年 |
 | `body` | health | 体 | 体重・除脂肪量・筋肉量・体脂肪率・体水分率・FFMI・サイクリング・タンパク質 | 90日 |
 | `strength` | health | 筋トレ | 上に時間範囲で絞った数値カード（トレーニング・時間・ボリューム・セット・部位別セット数）、週ごとの頻度・時間・ボリューム（重量のあるセットだけ）・レップ、部位別セット数（Hevy の6部位）と週目標 | 1年 |
 | `sleep` | health | 睡眠 | 睡眠時間・負債・入床/起床・ステージ・効率・入眠潜時/起床後臥床・中途覚醒 | 30日 |
@@ -71,6 +71,7 @@ nginx が配るのは次の CSV（`http://files/<name>.csv`）。設定は `scri
 | `strength_weeks` `strength_sets` `strength_muscles` `strength_workouts` | `dashboard.py` | `strength` の画面。部位は Hevy の6部位（`workout.MUSCLE_LABELS`）を目標の有無に関係なく全部出す。Hevy の記録が始まった週から今週まで（記録の無い週は 0）。計算は `lib/analytics/workout.py`（頻度は `weekly_muscle_sets` の `training_days`、時間・ボリューム・レップは `weekly_training_stats`） |
 | `longevity_catalog` `longevity_monthly` `longevity_labs` | `dashboard.py` | `longevity` の画面（`lib/longevity.py`、台帳は `config/longevity.yaml`）。catalog は台帳の全指標1行ずつで、未測定（sources が空）は最終日・件数が空セル。monthly は `kind: daily` の指標の月平均を全期間（最初の月から今月）で横持ち、値の無い月は空セル。labs は `kind: point` の縦持ちで、同じ source・日・key の重複行は1行 |
 | `longevity_now` | `dashboard.py` | `longevity` の上段の数値カード。台帳で `card: true` の指標1行ずつ（先頭に暦年齢）。daily は最後の観測日までの30日平均と、同じ窓を365日前へずらした平均（取得が止まった指標も最後の状態を日付つきで出す）。point は最新と前回の検査値 |
+| `longevity_lifespan` | `dashboard.py` | `longevity` の余命。1行目は生命表（`config/life_table.csv`、令和6年簡易生命表・男）の暦年齢の平均余命と到達する暦年（`reach_year`）。続けて台帳で `hazard` を持つ指標（`vo2max` `rhr` `bp_systolic`）1行ずつ。`life_diff` は `e(age; HR) − e(age; 1)`、`HR = hr ** ((clamp(値) − ref) / per)`、値は `longevity_now` と同じ定義。**合計行は無い**（指標どうしが相関し、HR を掛けると同じ効果を重ねて数える）。値の無い指標は value / hr / life_diff が空セル。HR は暦年齢以降ずっと一定として扱うので差は大きめに出る。`ref` が仮のものがある（`cite` に明記） |
 | `time_daily` | `dashboard.py` | `time` の画面。1行1日1プロジェクトの時間。日をまたぐエントリ（睡眠）は JST の 0時で切ってそれぞれの日に載せる。`date_ms`（日付の UTC 0時）を `${__from}` / `${__to}` と比べて絞り、プロジェクトごとの合計は Grafana の groupBy（sum）。プロジェクト名はデータから出すので、どこにも名前を書かない |
 | `daily` | `dashboard.py` | `body` / `sleep` / `mind` の画面。`metrics_daily.csv` に無い計算（FFMI・ステージ・負債・ベースライン帯・運動・タンパク質）を直近365日ぶん |
 | `metrics_daily` | `journal_skeleton.py` | 日次の全指標（列は [derived-data.md](derived-data.md)）。対話で足すパネルの材料 |
