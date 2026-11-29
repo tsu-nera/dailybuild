@@ -11,18 +11,18 @@
 # public リポジトリなので値は書かない。
 
 metrics:
-  - {key: body_age, name: '体内年齢', section: 0, unit: '歳', sources: [
+  - {key: body_age, card: true, name: '体内年齢', section: 0, unit: '歳', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'body_age', date_column: date, kind: daily},
     ]}
   - {key: phenoage, name: 'PhenoAge', section: 0, unit: '歳', sources: []}
   - {key: dunedinpace, name: 'DunedinPACE', section: 0, unit: '', sources: []}
-  - {key: vo2max, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
+  - {key: vo2max, card: true, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
       {csv: data/wearable/cardio_score.csv, column: 'vo2_max', date_column: date, kind: daily},
     ]}
-  - {key: rhr, name: '安静時心拍', section: 1, unit: 'bpm', sources: [
+  - {key: rhr, card: true, name: '安静時心拍', section: 1, unit: 'bpm', sources: [
       {csv: reports/metrics_daily.csv, column: 'rhr', date_column: date, kind: daily},
     ]}
-  - {key: hrv, name: 'HRV', section: 1, unit: 'ms', sources: [
+  - {key: hrv, card: true, name: 'HRV', section: 1, unit: 'ms', sources: [
       {csv: reports/metrics_daily.csv, column: 'hrv', date_column: date, kind: daily},
     ]}
   - {key: bp_systolic, name: '収縮期血圧', section: 1, unit: 'mmHg', sources: [
@@ -47,7 +47,7 @@ metrics:
   - {key: apob, name: 'ApoB', section: 1, unit: 'mg/dL', sources: []}
   - {key: lpa, name: 'Lp(a)', section: 1, unit: 'mg/dL', sources: []}
   - {key: hscrp, name: 'hs-CRP', section: 1, unit: 'mg/dL', sources: []}
-  - {key: hba1c, name: 'HbA1c', section: 2, unit: '%', sources: [
+  - {key: hba1c, card: true, name: 'HbA1c', section: 2, unit: '%', sources: [
       {csv: data/checkup.csv, column: 'HbA1c', date_column: date, kind: point},
     ]}
   - {key: fasting_glucose, name: '空腹時血糖', section: 2, unit: 'mg/dL', sources: [
@@ -56,7 +56,7 @@ metrics:
   - {key: ga, name: 'グリコアルブミン', section: 2, unit: '%', sources: [
       {csv: data/blood_donation.csv, column: 'GA', date_column: date, kind: point},
     ]}
-  - {key: visceral_fat, name: '内臓脂肪レベル', section: 2, unit: '', sources: [
+  - {key: visceral_fat, card: true, name: '内臓脂肪レベル', section: 2, unit: '', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'visceral_fat_level', date_column: date, kind: daily},
     ]}
   - {key: waist, name: '腹囲', section: 2, unit: 'cm', sources: [
@@ -66,7 +66,7 @@ metrics:
   - {key: weight, name: '体重', section: 3, unit: 'kg', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'weight', date_column: date, kind: daily},
     ]}
-  - {key: body_fat_rate, name: '体脂肪率', section: 3, unit: '%', sources: [
+  - {key: body_fat_rate, card: true, name: '体脂肪率', section: 3, unit: '%', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'body_fat_rate', date_column: date, kind: daily},
     ]}
   - {key: muscle_quality, name: '筋質点数', section: 3, unit: '', sources: [
@@ -75,7 +75,7 @@ metrics:
   - {key: bone_mass, name: '骨量', section: 3, unit: 'kg', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'bone_mass', date_column: date, kind: daily},
     ]}
-  - {key: ffmi, name: 'FFMI', section: 3, unit: 'kg/m²', sources: [
+  - {key: ffmi, card: true, name: 'FFMI', section: 3, unit: 'kg/m²', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'ffmi', date_column: date, kind: daily},
     ]}
   - {key: grip, name: '握力', section: 3, unit: 'kg', sources: []}
@@ -83,10 +83,10 @@ metrics:
   - {key: sleep_hours, name: '睡眠時間', section: 4, unit: '時間', sources: [
       {csv: reports/metrics_daily.csv, column: 'sleep_hours', date_column: date, kind: daily},
     ]}
-  - {key: sleep_efficiency, name: '睡眠効率', section: 4, unit: '%', sources: [
+  - {key: sleep_efficiency, card: true, name: '睡眠効率', section: 4, unit: '%', sources: [
       {csv: reports/metrics_daily.csv, column: 'sleep_efficiency', date_column: date, kind: daily},
     ]}
-  - {key: hb, name: 'ヘモグロビン', section: 5, unit: 'g/dL', sources: [
+  - {key: hb, card: true, name: 'ヘモグロビン', section: 5, unit: 'g/dL', sources: [
       {csv: data/checkup.csv, column: '血色素量', date_column: date, kind: point},
       {csv: data/blood_donation.csv, column: 'Hb', date_column: date, kind: point},
     ]}
@@ -141,7 +141,7 @@ metrics:
   - {key: creatinine, name: 'クレアチニン', section: 6, unit: 'mg/dL', sources: [
       {csv: data/checkup.csv, column: '血清クレアチニン', date_column: date, kind: point},
     ]}
-  - {key: egfr, name: 'eGFR', section: 6, unit: 'mL/min/1.73m²', sources: [
+  - {key: egfr, card: true, name: 'eGFR', section: 6, unit: 'mL/min/1.73m²', sources: [
       {csv: data/checkup.csv, column: 'eGFR', date_column: date, kind: point},
     ]}
   - {key: uric_acid, name: '尿酸', section: 6, unit: 'mg/dL', sources: [
@@ -150,7 +150,7 @@ metrics:
   - {key: alp, name: 'ALP', section: 6, unit: 'U/L', sources: []}
   - {key: cystatin_c, name: 'シスタチンC', section: 6, unit: 'mg/L', sources: []}
   - {key: urinalysis, name: '尿検査', section: 6, unit: '', sources: []}
-  - {key: paf, name: 'PAF（α波のピーク周波数）', section: 7, unit: 'Hz', sources: [
+  - {key: paf, card: true, name: 'PAF（α波のピーク周波数）', section: 7, unit: 'Hz', sources: [
       {csv: ~/repo/satoru/logs/session_log.csv, column: 'tp_iaf_hz', date_column: timestamp, kind: daily},
     ]}
   - {key: phq9, name: 'PHQ-9 合計', section: 7, unit: '点', sources: [

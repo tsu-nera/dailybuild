@@ -30,9 +30,14 @@ LONGEVITY_YAML = Path(__file__).resolve().parents[2] / 'config' / 'longevity.yam
 
 CATALOG_COLUMNS = ['section', 'key', 'name', 'unit', 'last_date', 'count']
 LABS_COLUMNS = ['date', 'key', 'name', 'value', 'unit', 'source']
+# 上に並べるカード。value / prev_value は daily なら30日平均とその1年前、point なら最新と前回の検査
+NOW_COLUMNS = ['section', 'key', 'name', 'unit', 'value', 'date', 'prev_value', 'prev_date', 'basis',
+               'label', 'prev_label']  # label はカードの見出し（短い日付つき）
+NOW_WINDOW_DAYS = 30
 
 KINDS = ('daily', 'point')
 METRIC_FIELDS = ('key', 'name', 'section', 'unit', 'sources')
+METRIC_OPTIONAL = ('card',)
 SOURCE_FIELDS = ('csv', 'column', 'date_column', 'kind')
 SOURCE_OPTIONAL = ('where', 'scale')
 
@@ -69,6 +74,7 @@ class Metric:
     section: int
     unit: str
     sources: tuple[Source, ...]
+    card: bool = False
 
 
 @dataclass(frozen=True)
@@ -113,7 +119,9 @@ def _parse(entry, index) -> Metric:
     if not isinstance(entry, dict):
         raise RegistryError(f'{where}: マッピングではない')
     where = f"metrics[{index}]（{entry.get('key', '?')}）"
-    _check_fields(where, entry, METRIC_FIELDS)
+    _check_fields(where, entry, METRIC_FIELDS, METRIC_OPTIONAL)
+    if not isinstance(entry.get('card', False), bool):
+        raise RegistryError(f"{where}: card は true / false: {entry['card']!r}")
     for field in ('key', 'name'):
         if not isinstance(entry[field], str) or not entry[field]:
             raise RegistryError(f'{where}: {field} は空でない文字列')
@@ -127,7 +135,7 @@ def _parse(entry, index) -> Metric:
         raise RegistryError(f'{where}: sources はリスト（未測定は空リスト）')
     parsed = tuple(_parse_source(s, f'{where}.sources[{i}]') for i, s in enumerate(sources))
     return Metric(key=entry['key'], name=entry['name'], section=section,
-                  unit=entry['unit'], sources=parsed)
+                  unit=entry['unit'], sources=parsed, card=entry.get('card', False))
 
 
 def load_registry(path: Path = LONGEVITY_YAML) -> list[Metric]:
@@ -241,3 +249,55 @@ def build_labs(metrics: list[Metric], observations: dict[str, list[Observation]]
                                          'value': o.value, 'unit': m.unit, 'source': o.source}))
     rows.sort(key=lambda r: (r[0], r[1]))
     return [r[2] for r in rows]
+
+
+def _ymd(d: dt.date) -> str:
+    return f'{d.year}/{d.month}/{d.day}'
+
+
+def _mean(vals: list[float]) -> float | None:
+    return round(sum(vals) / len(vals), 2) if vals else None
+
+
+def build_now(metrics: list[Metric], observations: dict[str, list[Observation]],
+              age: int | None = None, today: dt.date | None = None) -> list[dict]:
+    """card: true の指標の今と比べる値。先頭に暦年齢（age が渡されたとき）
+
+    daily の観測がある指標は、最後の観測日までの30日平均と、同じ窓を365日前へずらした平均。
+    窓の終わりを今日ではなく最後の観測日にするのは、取得が止まった指標（VO2max）も
+    最後の状態を日付つきで出すため。daily が無ければ point の最新と、その前の検査日の値。
+    """
+    rows = []
+    if age is not None:
+        rows.append({'section': 0, 'key': 'age', 'name': '暦年齢', 'unit': '歳', 'value': age,
+                     'date': today.isoformat() if today else None, 'prev_value': None,
+                     'prev_date': None, 'basis': '暦', 'label': '暦年齢', 'prev_label': None})
+    span = dt.timedelta(days=NOW_WINDOW_DAYS - 1)
+    for m in sorted(metrics, key=lambda m: m.section):
+        if not m.card:
+            continue
+        obs = observations.get(m.key, [])
+        row = {c: None for c in NOW_COLUMNS}
+        row.update(section=m.section, key=m.key, name=m.name, unit=m.unit)
+        daily = [o for o in obs if o.kind == 'daily']
+        if daily:
+            end = max(o.date for o in daily)
+            prev_end = end - dt.timedelta(days=365)
+            row.update(
+                value=_mean([o.value for o in daily if end - span <= o.date <= end]),
+                date=end.isoformat(),
+                prev_value=_mean([o.value for o in daily if prev_end - span <= o.date <= prev_end]),
+                prev_date=prev_end.isoformat(), basis=f'{NOW_WINDOW_DAYS}日平均',
+                label=f'直近 〜{end.month}/{end.day}', prev_label='1年前')
+        elif obs:
+            by_date: dict[dt.date, float] = {}
+            for o in sorted(obs, key=lambda o: o.date):
+                by_date.setdefault(o.date, o.value)  # 同じ日に複数の source があれば先の値
+            dates = sorted(by_date)
+            row.update(value=by_date[dates[-1]], date=dates[-1].isoformat(), basis='検査',
+                       label=_ymd(dates[-1]))
+            if len(dates) > 1:
+                row.update(prev_value=by_date[dates[-2]], prev_date=dates[-2].isoformat(),
+                           prev_label=f'前回 {_ymd(dates[-2])}')
+        rows.append(row)
+    return rows

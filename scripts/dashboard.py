@@ -13,7 +13,7 @@ freshness）としても reports/dashboard/ へ全上書きで書く（docs/graf
 消耗品画面用の consumables.csv / consumable_purchases.csv（lib/consumables.py）、
 お金の画面用の assets.csv / assets_now.csv / goods.csv（lib/assets.py）と balances_daily.csv / balances_now.csv（lib/balances.py）、
 瞑想の画面用の meditation_{daily,weeks,now,muse,eval}.csv（lib/meditation.py。muse・eval は satoru の session_log）、
-老化の画面用の longevity_{catalog,monthly,labs}.csv（lib/longevity.py。台帳は config/longevity.yaml）を書く。
+老化の画面用の longevity_{catalog,monthly,labs,now}.csv（lib/longevity.py。台帳は config/longevity.yaml）を書く。
 計算はここに1本で、Grafana 側では集計も判定もしない。習慣の行（goals_list）の日数だけは
 lib/habits/weekly.py が数え、ここでは並べるだけ（数え方を habits_daily.csv に1本化するため）。
 
@@ -36,6 +36,7 @@ import pandas as pd
 project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root / 'src'))
 
+from lib.analytics.hr_zones import calc_age, load_personal_config  # noqa: E402
 from lib import assets, balances, consumables, exercise_source, hevy_csv, longevity, meditation  # noqa: E402
 from lib.analytics import activity, body  # noqa: E402
 from lib.analytics import workout  # noqa: E402
@@ -131,6 +132,7 @@ COLUMNS = {
     'longevity_catalog': longevity.CATALOG_COLUMNS,
     'longevity_monthly': ['month'] + longevity.monthly_keys(longevity.load_registry()),
     'longevity_labs': longevity.LABS_COLUMNS,
+    'longevity_now': longevity.NOW_COLUMNS,
 }
 
 
@@ -375,7 +377,16 @@ def longevity_tables(today: dt.date) -> dict[str, list[dict]]:
     obs = longevity.read_observations(metrics, resolve)
     return {'longevity_catalog': longevity.build_catalog(metrics, obs),
             'longevity_monthly': longevity.build_monthly(metrics, obs, today),
-            'longevity_labs': longevity.build_labs(metrics, obs)}
+            'longevity_labs': longevity.build_labs(metrics, obs),
+            'longevity_now': longevity.build_now(metrics, obs, _age(today), today)}
+
+
+def _age(today: dt.date) -> int | None:
+    """暦年齢（config/personal.yaml の birth_date）。無ければ None"""
+    birth = load_personal_config().get('birth_date')
+    if not birth:
+        return None
+    return calc_age(dt.date.fromisoformat(str(birth)), today)
 
 
 def habit_goal_rows(habits: list[dict], this_week: str, prev_week: str) -> list[dict]:
