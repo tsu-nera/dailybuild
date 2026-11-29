@@ -64,78 +64,6 @@
   },
   "panels": [
     {
-      "id": 1,
-      "type": "stat",
-      "title": "合計（h）",
-      "datasource": {
-        "type": "yesoreyeram-infinity-datasource",
-        "uid": "dashboard-files"
-      },
-      "description": "Toggl Focus の全エントリ（睡眠などの自動エントリも含む）。日をまたぐエントリは 0時で切ってそれぞれの日に載せる。今日は途中。期間は右上の時間範囲で変える",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "type": "csv",
-          "source": "url",
-          "parser": "backend",
-          "format": "table",
-          "url": "http://files/time_daily.csv",
-          "url_options": {
-            "method": "GET"
-          },
-          "columns": [
-            {
-              "selector": "date_ms",
-              "text": "date_ms",
-              "type": "number"
-            },
-            {
-              "selector": "hours",
-              "text": "hours",
-              "type": "number"
-            }
-          ],
-          "filterExpression": "date_ms >= ${__from} && date_ms <= ${__to}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "decimals": 1,
-          "noValue": "0",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "sum"
-          ],
-          "fields": "/^hours$/",
-          "values": false
-        },
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "wideLayout": true
-      }
-    },
-    {
       "id": 2,
       "type": "barchart",
       "title": "日ごと（h）",
@@ -146,7 +74,7 @@
       "description": "Toggl Focus の全エントリ（睡眠などの自動エントリも含む）。日をまたぐエントリは 0時で切ってそれぞれの日に載せる。今日は途中。期間は右上の時間範囲で変える",
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 0,
         "w": 24,
         "h": 10
       },
@@ -241,7 +169,7 @@
       "description": "Toggl Focus の全エントリ（睡眠などの自動エントリも含む）。日をまたぐエントリは 0時で切ってそれぞれの日に載せる。今日は途中。期間は右上の時間範囲で変える",
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 10,
         "w": 12,
         "h": 12
       },
@@ -344,7 +272,7 @@
       "description": "Toggl Focus の全エントリ（睡眠などの自動エントリも含む）。日をまたぐエントリは 0時で切ってそれぞれの日に載せる。今日は途中。期間は右上の時間範囲で変える",
       "gridPos": {
         "x": 12,
-        "y": 14,
+        "y": 10,
         "w": 12,
         "h": 12
       },
