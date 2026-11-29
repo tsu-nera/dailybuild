@@ -4,14 +4,14 @@ import datetime as dt
 
 import pytest
 
-from lib.inventory.notion_consumables import SyncError, sync
+from lib.inventory.notion_consumables import SyncError, push_last_purchase, sync
 
 TODAY = dt.date(2026, 11, 26)
 HEADER = 'key,name,category,location,unit,keep,subscription,note,ended_on\n'
 
 
 def page(page_id, name, key='', category='日用品', unit='個', qty=None, note='',
-         edited='2026-11-25T16:30:00.000Z'):
+         edited='2026-11-25T16:30:00.000Z', purchased=None):
     """Notion API の page オブジェクトの形（使う列だけ）"""
     def rich(kind, text):
         return {'type': kind, kind: [{'plain_text': text}] if text else []}
@@ -25,6 +25,7 @@ def page(page_id, name, key='', category='日用品', unit='個', qty=None, note
             '量': {'type': 'number', 'number': qty},
             'メモ': rich('rich_text', note),
             '更新': {'type': 'last_edited_time', 'last_edited_time': edited},
+            '最終購入日': {'type': 'date', 'date': {'start': purchased, 'end': None} if purchased else None},
         },
     }
 
@@ -39,6 +40,9 @@ class FakeNotion:
 
     def set_rich_text(self, page_id, prop, text):
         self.updates.append((page_id, prop, text))
+
+    def set_date(self, page_id, prop, date):
+        self.updates.append((page_id, prop, date))
 
 
 @pytest.fixture
@@ -155,3 +159,31 @@ def test_stocktake_newer_manual_record_is_not_overridden(csvs):
     st = rows(csvs[1])
     assert len(st) == 2
     assert st[-1]['quantity'] == '0.3'
+
+
+PURCHASES = ('date,key,name,shop,product,quantity,unit,yen,yen_per_unit\n'
+             '2026-08-08,protein,プロテイン,マイプロテイン,a,2.5,kg,11947,4779\n'
+             '2026-11-26,protein,プロテイン,Amazon,b,1,kg,2480,2480\n'
+             '2026-01-31,protein,プロテイン,マイプロテイン,c,1,kg,4580,4580\n'
+             '2026-06-28,eggs,卵,store,d,10,個,300,30\n')
+
+
+def push(fake, csvs):
+    p = csvs[0].parent / 'consumable_purchases.csv'
+    p.write_text(PURCHASES, encoding='utf-8')
+    push_last_purchase(fake, 'ds', p, csvs[1], log=lambda m: None)
+
+
+def test_last_purchase_writes_latest_date_only_when_changed(csvs):
+    fake = FakeNotion([page('p1', 'プロテイン', key='protein', purchased='2026-08-08'),
+                       page('p2', '卵', key='eggs', purchased='2026-06-28'),
+                       page('p3', '米', key='rice')])
+    push(fake, csvs)
+    assert fake.updates == [('p1', '最終購入日', '2026-11-26')]
+
+
+def test_last_purchase_skips_page_with_unsynced_quantity(csvs):
+    """書くと `更新` が今日になり、まだ写していない量の棚卸し日がずれる"""
+    fake = FakeNotion([page('p1', 'プロテイン', key='protein', qty=2)])
+    push(fake, csvs)
+    assert fake.updates == []

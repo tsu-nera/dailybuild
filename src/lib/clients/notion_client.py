@@ -41,3 +41,7 @@ class NotionClient:
     def set_rich_text(self, page_id: str, prop: str, text: str) -> dict:
         return self._request('PATCH', f'/pages/{page_id}', json={
             'properties': {prop: {'rich_text': [{'type': 'text', 'text': {'content': text}}]}}})
+
+    def set_date(self, page_id: str, prop: str, date: str) -> dict:
+        return self._request('PATCH', f'/pages/{page_id}', json={
+            'properties': {prop: {'date': {'start': date}}}})

@@ -10,6 +10,8 @@ Notion の列: 品目(title) key(text) 分類(select) 単位(select) 量(number)
   Notion から消えた key は行を残し、ended_on が空なら同期日を入れる
 - stocktake.csv: 量のある品目について、その key の最後の記録と量が違うときだけ `更新` の JST 日付で1行足す。
   最後の記録が `更新` より後の日付なら足さない（後から書かれた棚卸しの方が新しい）
+- 最終購入日（push_last_purchase）: 購入の記録（consumable_purchases.csv）の key ごとの最新日を Notion の `最終購入日` へ書く。
+  値が同じページは書かない。書くと `更新` が今日になるので、stocktake.csv にまだ写していない量の変化があるページは書かない
 """
 
 import csv
@@ -25,6 +27,7 @@ KEY_PREFIX = 'n_'
 # Notion の列名 → consumables.csv の列名（Notion が正本の列）
 NOTION_COLUMNS = {'品目': 'name', '分類': 'category', '単位': 'unit', 'メモ': 'note'}
 STOCKTAKE_HEADER = ['date', 'key', 'quantity', 'note']
+LAST_PURCHASE_PROP = '最終購入日'
 
 
 class SyncError(RuntimeError):
@@ -39,6 +42,7 @@ class NotionItem:
     values: dict[str, str]
     quantity: float | None
     edited_on: dt.date
+    last_purchase: str = ''  # Notion の `最終購入日`（YYYY-MM-DD。空は未記入）
 
 
 def _text(prop: dict | None) -> str:
@@ -62,6 +66,7 @@ def parse_page(page: dict) -> NotionItem:
     edited = (props.get('更新') or {}).get('last_edited_time') or page['last_edited_time']
     edited_on = dt.datetime.fromisoformat(edited.replace('Z', '+00:00')).astimezone(JST).date()
     quantity = (props.get('量') or {}).get('number')
+    purchased = ((props.get(LAST_PURCHASE_PROP) or {}).get('date') or {}).get('start') or ''
     return NotionItem(
         page_id=page['id'],
         key=key or auto_key(page['id']),
@@ -69,6 +74,7 @@ def parse_page(page: dict) -> NotionItem:
         values={col: _text(props.get(name)) for name, col in NOTION_COLUMNS.items()},
         quantity=None if quantity is None else float(quantity),
         edited_on=edited_on,
+        last_purchase=purchased[:10],
     )
 
 
@@ -180,3 +186,31 @@ def sync(client, data_source_id: str, consumables_csv: Path, stocktake_csv: Path
         if it.key_assigned:
             client.set_rich_text(it.page_id, 'key', it.key)
             log(f'key を振った: {it.values["name"]} → {it.key}')
+
+
+def last_purchase_dates(purchases_csv: Path) -> dict[str, str]:
+    """consumable_purchases.csv（date, key, ...）から key ごとの最新の購入日"""
+    _, rows, _ = _read(purchases_csv)
+    out: dict[str, str] = {}
+    for r in rows:
+        if r.get('key') and r.get('date') and r['date'] > out.get(r['key'], ''):
+            out[r['key']] = r['date']
+    return out
+
+
+def push_last_purchase(client, data_source_id: str, purchases_csv: Path, stocktake_csv: Path,
+                       log=print) -> None:
+    """購入の記録の最新日を Notion の `最終購入日` へ書く。購入の無い品目・同じ値のページは触らない"""
+    items = parse_pages(client.query_data_source(data_source_id))
+    latest = last_purchase_dates(purchases_csv)
+    st_rows = _read(stocktake_csv)[1] if stocktake_csv.exists() else []
+    unsynced = {r['key'] for r in merge_stocktake(st_rows, items)[len(st_rows):]}
+    for it in items:
+        date = latest.get(it.key)
+        if it.key_assigned or not date or date == it.last_purchase:
+            continue
+        if it.key in unsynced:
+            log(f'量の変化が stocktake.csv に未反映なので最終購入日を書かない: {it.values["name"]}')
+            continue
+        client.set_date(it.page_id, LAST_PURCHASE_PROP, date)
+        log(f'最終購入日: {it.values["name"]} {it.last_purchase or "（空）"} → {date}')

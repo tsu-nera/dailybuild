@@ -102,6 +102,8 @@ step "satoru"        git -C "$HOME/repo/satoru" pull --ff-only -q
 step "消耗品"        uv run python scripts/notion_consumables.py fetch
 # ダッシュボード（Grafana が読む reports/dashboard/*.csv と claude.ai 用 JSON）。判定は dashboard.py だけが持つ
 step "ダッシュボード" uv run python scripts/dashboard.py build
+# 消耗品の最終購入日を Notion へ（購入の記録はダッシュボードが作り直すので、その後）
+step "最終購入日"    uv run python scripts/notion_consumables.py push-purchased
 # 行動イベントの正規化ストリーム（reports/events.jsonl）。取得の後でないと当日分が欠ける。
 # 期待するソースが 0 件なら失敗扱いになり、ここで fetch の沈黙故障が表に出る
 step "行動イベント"   uv run python scripts/events.py build

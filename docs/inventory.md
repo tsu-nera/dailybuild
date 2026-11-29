@@ -46,7 +46,7 @@ dailybuild-private の `data/inventory/` に、持ち物まわりの台帳を全
 
 ## Notion からの同期（`scripts/notion_consumables.py fetch`、日次）
 
-Notion の列は `品目`(title) `key`(text) `分類`(select) `単位`(select) `量`(number) `メモ`(text) `更新`(last_edited_time)。
+Notion の列は `品目`(title) `key`(text) `分類`(select) `単位`(select) `量`(number) `メモ`(text) `更新`(last_edited_time) `最終購入日`(date、同期が書く)。
 読むのは公式 REST API（data source の query）。MCP は日次から呼べないので使わない。
 
 - **key の採番**: `key` が空の行には同期が `n_` + ページ ID の全32桁（ハイフン除く）を振り、Notion の `key` 列へ書き戻す。
@@ -59,6 +59,9 @@ Notion の列は `品目`(title) `key`(text) `分類`(select) `単位`(select) `
 - **stocktake.csv**: `量` が空でない品目について、その key の最後の記録と量が違うときだけ、`更新` を JST の日付にして1行足す（`note` は空）。
   最後の記録が `更新` より後の日付なら足さない（agent が後から書いた棚卸しの方が新しい）。
   同じ量なら足さないので何度流しても増えない
+- **最終購入日（`push-purchased`、ダッシュボードの後）**: `consumable_purchases.csv` の key ごとの最新日を Notion の `最終購入日`（date）へ書く。
+  正本は購入履歴で、Notion の列は表示用の写し（本人は書かない）。値が同じページは書かない。
+  書くと `更新` が今日になるので、`stocktake.csv` にまだ写していない量の変化があるページは書かずに次回へ回す
 
 ## 器を替えるとき
 
