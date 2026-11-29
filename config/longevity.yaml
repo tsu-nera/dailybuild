@@ -11,17 +11,20 @@
 # 指標の任意項目 hazard: 余命の差（longevity_lifespan.csv）の計算に使うハザード比。
 #   ref: 基準値 / per: 刻み / hr: 値が ref から per 上がるごとの HR / cite: 出典 / clamp: [下限, 上限]（どちらも null 可）
 #   HR = hr ** ((clamp(value) - ref) / per)。研究の範囲外への直線外挿を clamp で止める。
+#   combine: false で余命年齢（longevity_now の life_age。HR を掛け合わせた余命と同じ余命を生命表で持つ年齢）から外す。
+#   余命の差の表には出る。相関する指標を掛け合わせて同じ効果を二重に数えないための印
 # 生命表は config/life_table.csv（出典は先頭の # 行）。
 # public リポジトリなので個人の値は書かない（hazard の ref は母集団の基準値）。
 
 metrics:
-  - {key: body_age, card: true, name: '体内年齢', section: 0, unit: '歳', sources: [
+  - {key: body_age, card: true, name: '体内年齢（タニタ）', section: 0, unit: '歳', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'body_age', date_column: date, kind: daily},
     ]}
   - {key: vo2max, card: true, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
       {csv: data/wearable/cardio_score.csv, column: 'vo2_max', date_column: date, kind: daily},
     ],
-    hazard: {ref: 35, per: 3.5, hr: 0.87, clamp: [null, 45.5],
+    # combine: false は Fitbit の VO2max が安静時心拍からの推定で、rhr と同じ効果を二重に数えるから
+    hazard: {ref: 35, per: 3.5, hr: 0.87, clamp: [null, 45.5], combine: false,
       cite: 'Kodama S et al. JAMA 2009;301(19):2024-35 (PMID 19454641). ref は身体活動基準2013 の40-59歳男性の基準 10 METs（平均ではない）'}}
   - {key: rhr, card: true, name: '安静時心拍', section: 1, unit: 'bpm', sources: [
       {csv: reports/metrics_daily.csv, column: 'rhr', date_column: date, kind: daily},

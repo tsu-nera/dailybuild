@@ -46,7 +46,7 @@ KINDS = ('daily', 'point')
 METRIC_FIELDS = ('key', 'name', 'section', 'unit', 'sources')
 METRIC_OPTIONAL = ('card', 'hazard')
 HAZARD_FIELDS = ('ref', 'per', 'hr', 'cite')
-HAZARD_OPTIONAL = ('clamp',)
+HAZARD_OPTIONAL = ('clamp', 'combine')
 SOURCE_FIELDS = ('csv', 'column', 'date_column', 'kind')
 SOURCE_OPTIONAL = ('where', 'scale')
 
@@ -83,6 +83,7 @@ class Hazard:
     hr: float
     cite: str
     clamp: tuple[float | None, float | None] = (None, None)
+    combine: bool = True
 
 
 @dataclass(frozen=True)
@@ -152,8 +153,11 @@ def _parse_hazard(entry, where) -> Hazard:
     if (not isinstance(clamp, list) or len(clamp) != 2
             or not all(c is None or _is_number(c) for c in clamp)):
         raise RegistryError(f'{where}: clamp は [下限, 上限]（null 可）: {clamp!r}')
+    combine = entry.get('combine', True)
+    if not isinstance(combine, bool):
+        raise RegistryError(f'{where}: combine は true / false: {combine!r}')
     return Hazard(ref=entry['ref'], per=entry['per'], hr=entry['hr'], cite=entry['cite'],
-                  clamp=(clamp[0], clamp[1]))
+                  clamp=(clamp[0], clamp[1]), combine=combine)
 
 
 def _parse(entry, index) -> Metric:
@@ -332,6 +336,8 @@ def build_now(metrics: list[Metric], observations: dict[str, list[Observation]],
         row.update(section=m.section, key=m.key, name=m.name, unit=m.unit)
         row.update(_current_value(observations.get(m.key, [])))
         rows.append(row)
+    if age is not None and today is not None and any(m.hazard for m in metrics):
+        rows.append(life_age_row(metrics, observations, age, today))
     return rows
 
 
@@ -402,6 +408,8 @@ def life_week_rows(birth: dt.date, today: dt.date, table: dict[int, float] | Non
     end = _birthday(birth, birth.year + age) + dt.timedelta(days=round(e * 365.25))
     left = (end - today).days
     values = [('life_week', '人生の週', '週', (today - birth).days // 7 + 1, '第N週'),
+              ('life_expectancy', '平均余命', '年', round(e, 1), '生命表'),
+              ('reach_year', '到達年', '年', end.year, f'{end.year}/{end.month}/{end.day}'),
               ('weeks_left', '残り週', '週', left // 7, f'{end.year}/{end.month}/{end.day} まで'),
               ('days_left', '残り日数', '日', left, f'{end.year}/{end.month}/{end.day} まで'),
               ('life_progress', '経過割合', '%', round((today - birth).days / (end - birth).days * 100, 1),
@@ -417,6 +425,48 @@ def _clamp(value: float, lo: float | None, hi: float | None) -> float:
     if hi is not None:
         value = min(value, hi)
     return value
+
+
+def _hazard_hr(hz: Hazard, value: float) -> tuple[float, float]:
+    """(打ち切り後の値, HR)"""
+    clamped = _clamp(value, *hz.clamp)
+    return clamped, hz.hr ** ((clamped - hz.ref) / hz.per)
+
+
+def equivalent_age(e: float, table: dict[int, float]) -> float | None:
+    """生命表で平均余命が e になる年齢（1歳刻みを線形補間）。表の範囲外は None"""
+    ages = sorted(table)
+    prev = life_expectancy(ages[0], 1.0, table)
+    for a in ages[1:]:
+        cur = life_expectancy(a, 1.0, table)
+        if cur <= e <= prev:
+            return a - 1 + (prev - e) / (prev - cur)
+        prev = cur
+    return None
+
+
+def life_age_row(metrics: list[Metric], observations: dict[str, list[Observation]],
+                 age: int, today: dt.date, table: dict[int, float] | None = None) -> dict:
+    """余命年齢: hazard の combine が true の指標の HR を掛け合わせた余命と、同じ余命を生命表で持つ年齢
+
+    combine: false の指標（相関して二重に数えるもの）は入れない。値の無い指標は掛けない（HR 1 扱いにせず名前から外す）
+    """
+    table = load_life_table() if table is None else table
+    hr, used = 1.0, []
+    for m in sorted(metrics, key=lambda m: m.section):
+        if m.hazard is None or not m.hazard.combine:
+            continue
+        value = _current_value(observations.get(m.key, [])).get('value')
+        if value is None:
+            continue
+        hr *= _hazard_hr(m.hazard, value)[1]
+        used.append(m.name)
+    row = {**{c: None for c in NOW_COLUMNS}, 'section': 0, 'key': 'life_age', 'name': '余命年齢', 'unit': '歳',
+           'date': today.isoformat(), 'basis': '生命表', 'label': '・'.join(used)}
+    if used:
+        eq = equivalent_age(life_expectancy(age, hr, table), table)
+        row['value'] = round(eq, 1) if eq is not None else None
+    return row
 
 
 def build_lifespan(metrics: list[Metric], observations: dict[str, list[Observation]],
@@ -442,8 +492,7 @@ def build_lifespan(metrics: list[Metric], observations: dict[str, list[Observati
         cur = _current_value(observations.get(m.key, []))
         value = cur.get('value')
         if value is not None:
-            clamped = _clamp(value, *hz.clamp)
-            hr = hz.hr ** ((clamped - hz.ref) / hz.per)
+            clamped, hr = _hazard_hr(hz, value)
             row.update(value=value, date=cur['date'], clamped=round(clamped, 2), hr=round(hr, 3),
                        life_diff=round(life_expectancy(age, hr, table) - base, 2))
         rows.append(row)
