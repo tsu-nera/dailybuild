@@ -23,6 +23,8 @@ uv run scripts/mf.py fetch --login      # GUI セッション（VNC 可）で一
 loginctl enable-linger tsu-nera
 systemctl --user link ~/repo/dailybuild/scripts/ops/systemd/dailybuild-routine.{service,timer}
 systemctl --user enable --now dailybuild-routine.timer
+systemctl --user link ~/repo/dailybuild/scripts/ops/systemd/dailybuild-gpslogger-check.{service,timer}
+systemctl --user enable --now dailybuild-gpslogger-check.timer
 ```
 
 ## 認証情報（`config/`）

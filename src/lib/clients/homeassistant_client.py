@@ -1,4 +1,4 @@
-"""Home Assistant WebSocket API クライアント（statistics と state 履歴の読み取りのみ）
+"""Home Assistant WebSocket API クライアント（statistics と state 履歴の読み取り）と、通知を送る REST の1関数
 
 認証情報は .env の HA_TOKEN（必須）と HA_URL（省略可）。読み込みは lib.utils.env。
 """
@@ -107,3 +107,18 @@ class HomeAssistantClient:
             return msg.get('result') or {}
         finally:
             ws.close()
+
+
+def notify(url: str, token: str, service: str, message: str, data: dict | None = None,
+           post=None) -> None:
+    """notify.<service> を呼ぶ。Companion App への命令（message が command_*）もこれで送る"""
+    if post is None:
+        import requests
+        post = requests.post
+    body = {'message': message}
+    if data:
+        body['data'] = data
+    resp = post(f"{url.rstrip('/')}/api/services/notify/{service}", json=body, timeout=15,
+                headers={'Authorization': f'Bearer {token}'})
+    if resp.status_code != 200:
+        raise HomeAssistantError(f'notify.{service}: HTTP {resp.status_code} {resp.text[:200]}')

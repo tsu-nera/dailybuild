@@ -1,0 +1,7 @@
+[Unit]
+Description=GPSLogger の同期が止まっていたら HA 経由で端末のアプリを起こす
+
+[Service]
+Type=oneshot
+# 素の非対話シェルは PATH に uv を持たないので login bash で包む
+ExecStart=/bin/bash -lc 'cd %h/repo/dailybuild && uv run python scripts/gpslogger.py check'

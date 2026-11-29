@@ -8,6 +8,9 @@ Dawarich は同じ名前を二度取り込まないので、写すのは前日�
 写し直したファイルは Dawarich には上げ直されない（import 名が同じなので）。伸びた分を入れるときは
 Dawarich 側でその import を消してから import-routes を流す。
 
+記録か同期が止まると欠測は戻らない（端末の再起動で自動起動しない・強制停止される）。
+`is_stale` で同期先の最終更新を見て、止まっていたら HA Companion App 経由で REVIVE_INTENTS を送る。
+
 src が network / fused の点は数百m〜数km 飛ぶので、Dawarich へ上げるときだけ drop_jumps で除く。
 data/ の写し（正本）は生のまま持つ。
 """
@@ -38,6 +41,33 @@ def to_copy(src_dir: Path, dest_dir: Path, today: dt.date) -> list[tuple[Path, P
         if not dest.exists() or src.stat().st_size > dest.stat().st_size:
             pairs.append((src, dest))
     return pairs
+
+
+# GPSLogger は1分ごとに書き足し、Syncthing は約10秒で送る。2時間更新が無ければ記録か同期が止まっている
+# （端末が圏外なだけでも当たるが、そのとき送る起動の broadcast は記録中のアプリには無害）
+STALE_AFTER = dt.timedelta(hours=2)
+
+# HA Companion App の command_broadcast_intent で送る起動の命令。画面ロック中でも届く。
+# 強制停止（最近のアプリから消す）されたアプリには broadcast が届かないので、そのときは人が開くしかない。
+# Syncthing-Fork は設定「ブロードキャストによるサービス制御」をオンにしてあるときだけ受ける
+REVIVE_INTENTS = [
+    {'intent_action': 'com.mendhak.gpslogger.TASKER_COMMAND',
+     'intent_package_name': 'com.mendhak.gpslogger',
+     'intent_extras': 'immediatestart:true:boolean'},
+    {'intent_action': 'com.github.catfriend1.syncthingfork.action.START',
+     'intent_package_name': 'com.github.catfriend1.syncthingfork'},
+]
+
+
+def last_update(src_dir: Path) -> dt.datetime | None:
+    """同期先の GPX で一番新しい更新時刻（Syncthing は端末側の mtime を保つ）。無ければ None"""
+    mtimes = [p.stat().st_mtime for p in src_dir.glob('*.gpx') if _NAME_RE.match(p.name)]
+    return dt.datetime.fromtimestamp(max(mtimes), dt.timezone.utc) if mtimes else None
+
+
+def is_stale(src_dir: Path, now: dt.datetime, stale_after: dt.timedelta = STALE_AFTER) -> bool:
+    last = last_update(src_dir)
+    return last is None or now - last > stale_after
 
 
 # 前後の gps 点を探す範囲。180秒では数分続く network の飛びの間に gps 点が入らず見逃した
