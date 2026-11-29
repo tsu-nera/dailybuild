@@ -1,0 +1,20 @@
+# 握力（Google Form）の定義（Issue #338）
+#
+# フォームは scripts/forms.py setup-form grip がこの定義から生成する。
+# 記録する値は、その朝に左右それぞれ測った最大値（kg）を1つ。左右別の列は作らない。
+# 朝のフォーム（daily_morning）は測定の時刻に開かれないことが多いので、
+# 測った直後に答える専用フォームにした。
+# 列・型の書き方は daily_evening_def.yaml の冒頭を参照。
+
+# setup-form が書き戻す。空なら未作成
+form_id:
+form_title: 握力
+unit: day
+
+questions:
+  - key: grip_kg
+    label: 握力 (kg)
+    short: 握力
+    column: grip_kg
+    type: number
+    required: true
