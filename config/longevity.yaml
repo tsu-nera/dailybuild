@@ -18,8 +18,6 @@ metrics:
   - {key: body_age, card: true, name: '体内年齢', section: 0, unit: '歳', sources: [
       {csv: data/healthplanet_innerscan.csv, column: 'body_age', date_column: date, kind: daily},
     ]}
-  - {key: phenoage, name: 'PhenoAge', section: 0, unit: '歳', sources: []}
-  - {key: dunedinpace, name: 'DunedinPACE', section: 0, unit: '', sources: []}
   - {key: vo2max, card: true, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
       {csv: data/wearable/cardio_score.csv, column: 'vo2_max', date_column: date, kind: daily},
     ],

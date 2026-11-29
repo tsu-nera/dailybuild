@@ -132,7 +132,7 @@ COLUMNS = {
     'strength_muscles': ['muscle', 'target'],
     # 老化の画面（lib/longevity.py。台帳は config/longevity.yaml）。monthly の列は台帳の daily 指標の key
     'longevity_catalog': longevity.CATALOG_COLUMNS,
-    'longevity_monthly': ['month'] + longevity.monthly_keys(longevity.load_registry()),
+    'longevity_monthly': ['month', 'calendar_age'] + longevity.monthly_keys(longevity.load_registry()),
     'longevity_labs': longevity.LABS_COLUMNS,
     'longevity_now': longevity.NOW_COLUMNS,
     'longevity_lifespan': longevity.LIFESPAN_COLUMNS,
@@ -381,18 +381,22 @@ def longevity_tables(today: dt.date) -> dict[str, list[dict]]:
 
     obs = longevity.read_observations(metrics, resolve)
     return {'longevity_catalog': longevity.build_catalog(metrics, obs),
-            'longevity_monthly': longevity.build_monthly(metrics, obs, today),
+            'longevity_monthly': longevity.build_monthly(metrics, obs, today, _birth()),
             'longevity_labs': longevity.build_labs(metrics, obs),
-            'longevity_now': longevity.build_now(metrics, obs, _age(today), today),
+            'longevity_now': longevity.build_now(metrics, obs, _age(today), today, _birth()),
             'longevity_lifespan': longevity.build_lifespan(metrics, obs, _age(today), today)}
 
 
-def _age(today: dt.date) -> int | None:
-    """暦年齢（config/personal.yaml の birth_date）。無ければ None"""
+def _birth() -> dt.date | None:
+    """config/personal.yaml の birth_date。無ければ None"""
     birth = load_personal_config().get('birth_date')
-    if not birth:
-        return None
-    return calc_age(dt.date.fromisoformat(str(birth)), today)
+    return dt.date.fromisoformat(str(birth)) if birth else None
+
+
+def _age(today: dt.date) -> int | None:
+    """暦年齢。誕生日が無ければ None"""
+    birth = _birth()
+    return calc_age(birth, today) if birth else None
 
 
 def habit_goal_rows(habits: list[dict], this_week: str, prev_week: str) -> list[dict]:

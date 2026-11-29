@@ -256,9 +256,16 @@ def build_catalog(metrics: list[Metric], observations: dict[str, list[Observatio
     return rows
 
 
+def _full_age(birth: dt.date, day: dt.date) -> int:
+    return day.year - birth.year - ((day.month, day.day) < (birth.month, birth.day))
+
+
 def build_monthly(metrics: list[Metric], observations: dict[str, list[Observation]],
-                  today: dt.date) -> list[dict]:
-    """daily の観測値の月平均を横持ちで。値の無い月は None（0にしない）"""
+                  today: dt.date, birth: dt.date | None = None) -> list[dict]:
+    """daily の観測値の月平均を横持ちで。値の無い月は None（0にしない）
+
+    calendar_age はその月の1日時点の満年齢（体内年齢のグラフの参照線）。birth が無ければ空
+    """
     keys = monthly_keys(metrics)
     values: dict[tuple[str, dt.date], list[float]] = {}
     for key in keys:
@@ -271,7 +278,7 @@ def build_monthly(metrics: list[Metric], observations: dict[str, list[Observatio
     last = today.replace(day=1)
     rows = []
     while month <= last:
-        row = {'month': month.isoformat()}
+        row = {'month': month.isoformat(), 'calendar_age': _full_age(birth, month) if birth else None}
         for key in keys:
             vals = values.get((key, month))
             row[key] = round(sum(vals) / len(vals), 2) if vals else None
@@ -303,8 +310,9 @@ def _mean(vals: list[float]) -> float | None:
 
 
 def build_now(metrics: list[Metric], observations: dict[str, list[Observation]],
-              age: int | None = None, today: dt.date | None = None) -> list[dict]:
-    """card: true の指標の今と比べる値。先頭に暦年齢（age が渡されたとき）
+              age: int | None = None, today: dt.date | None = None,
+              birth: dt.date | None = None) -> list[dict]:
+    """card: true の指標の今と比べる値。先頭に暦年齢（age が渡されたとき）と、人生の週（birth が渡されたとき）
 
     daily の観測がある指標は、最後の観測日までの30日平均と、同じ窓を365日前へずらした平均。
     窓の終わりを今日ではなく最後の観測日にするのは、取得が止まった指標（VO2max）も
@@ -315,6 +323,8 @@ def build_now(metrics: list[Metric], observations: dict[str, list[Observation]],
         rows.append({'section': 0, 'key': 'age', 'name': '暦年齢', 'unit': '歳', 'value': age,
                      'date': today.isoformat() if today else None, 'prev_value': None,
                      'prev_date': None, 'basis': '暦', 'label': '暦年齢', 'prev_label': None})
+    if birth is not None and today is not None:
+        rows += life_week_rows(birth, today)
     for m in sorted(metrics, key=lambda m: m.section):
         if not m.card:
             continue
@@ -372,6 +382,33 @@ def life_expectancy(age: int, hr: float = 1.0, table: dict[int, float] | None = 
         total += surv * (1 - q / 2)
         surv *= 1 - q
     return total
+
+
+def _birthday(birth: dt.date, year: int) -> dt.date:
+    try:
+        return birth.replace(year=year)
+    except ValueError:  # 2/29 生まれは平年の 3/1
+        return dt.date(year, 3, 1)
+
+
+def life_week_rows(birth: dt.date, today: dt.date, table: dict[int, float] | None = None) -> list[dict]:
+    """longevity_now の区画0の行: 人生の第何週か・残り週・残り日数・経過割合
+
+    到達予定日 = 直近の誕生日 + 平均余命（生命表の土台。指標で調整した余命は使わない）。
+    割合の割り算はここで持つ（Grafana で割らない）
+    """
+    age = _full_age(birth, today)
+    e = life_expectancy(age, 1.0, table)
+    end = _birthday(birth, birth.year + age) + dt.timedelta(days=round(e * 365.25))
+    left = (end - today).days
+    values = [('life_week', '人生の週', '週', (today - birth).days // 7 + 1, '第N週'),
+              ('weeks_left', '残り週', '週', left // 7, f'{end.year}/{end.month}/{end.day} まで'),
+              ('days_left', '残り日数', '日', left, f'{end.year}/{end.month}/{end.day} まで'),
+              ('life_progress', '経過割合', '%', round((today - birth).days / (end - birth).days * 100, 1),
+               '生命表の平均余命まで')]
+    return [{**{c: None for c in NOW_COLUMNS}, 'section': 0, 'key': k, 'name': n, 'unit': u, 'value': v,
+             'date': today.isoformat(), 'basis': '生命表', 'label': lab}
+            for k, n, u, v, lab in values]
 
 
 def _clamp(value: float, lo: float | None, hi: float | None) -> float:

@@ -41,12 +41,12 @@ def resolver(tmp_path):
 
 def test_repository_registry_loads():
     items = {m.key: m for m in load_registry()}
-    for key in ('body_age', 'phenoage', 'dunedinpace', 'vo2max', 'rhr', 'hrv', 'bp_systolic',
+    for key in ('body_age', 'vo2max', 'rhr', 'hrv', 'bp_systolic',
                 'bp_diastolic', 'ldl', 'hdl', 'tg', 'apob', 'lpa', 'hscrp', 'hba1c',
                 'fasting_glucose', 'ga', 'visceral_fat', 'waist', 'fasting_insulin', 'weight',
                 'body_fat_rate', 'muscle_quality', 'bone_mass', 'ffmi', 'grip', 'dexa'):
         assert key in items
-    for key in ('phenoage', 'apob', 'fasting_insulin', 'grip', 'dexa'):
+    for key in ('apob', 'fasting_insulin', 'grip', 'dexa'):
         assert items[key].sources == ()
     assert len(items['bp_systolic'].sources) == 3
 
@@ -251,4 +251,4 @@ def test_session_log_drops_high_artifact_sessions(tmp_path):
     metrics = load_registry(write_registry(tmp_path, [{**ENTRY, 'key': 'paf', 'sources': [src]}]))
     obs = read_observations(metrics, lambda rel: tmp_path / 'satoru.csv')
     rows = build_monthly(metrics, obs, dt.date(2026, 1, 31))
-    assert rows == [{'month': '2026-01-01', 'paf': 9.5}]
+    assert rows == [{'month': '2026-01-01', 'calendar_age': None, 'paf': 9.5}]
