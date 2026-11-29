@@ -69,6 +69,7 @@ nginx が配るのは次の CSV（`http://files/<name>.csv`）。設定は `scri
 | `meditation_eval` | `dashboard.py` | 瞑想の画面のサマタ評価の比較。種類（サマタ・ヴィパッサナー・メッター）ごとの回数と目安・主観と TP の変化の中央値。除外率30%以上の回は変化の値を使わない（`lib/meditation.py` の `ARTIFACT_MAX_PCT`） |
 | `strength_weeks` `strength_sets` `strength_muscles` `strength_workouts` | `dashboard.py` | `strength` の画面。部位は Hevy の6部位（`workout.MUSCLE_LABELS`）を目標の有無に関係なく全部出す。Hevy の記録が始まった週から今週まで（記録の無い週は 0）。計算は `lib/analytics/workout.py`（頻度は `weekly_muscle_sets` の `training_days`、時間・ボリューム・レップは `weekly_training_stats`） |
 | `longevity_catalog` `longevity_monthly` `longevity_labs` | `dashboard.py` | `longevity` の画面（`lib/longevity.py`、台帳は `config/longevity.yaml`）。catalog は台帳の全指標1行ずつで、未測定（sources が空）は最終日・件数が空セル。monthly は `kind: daily` の指標の月平均を全期間（最初の月から今月）で横持ち、値の無い月は空セル。labs は `kind: point` の縦持ちで、同じ source・日・key の重複行は1行 |
+| `longevity_now` | `dashboard.py` | `longevity` の上段の数値カード。台帳で `card: true` の指標1行ずつ（先頭に暦年齢）。daily は最後の観測日までの30日平均と、同じ窓を365日前へずらした平均（取得が止まった指標も最後の状態を日付つきで出す）。point は最新と前回の検査値 |
 | `daily` | `dashboard.py` | `body` / `sleep` / `mind` の画面。`metrics_daily.csv` に無い計算（FFMI・ステージ・負債・ベースライン帯・運動・タンパク質）を直近365日ぶん |
 | `metrics_daily` | `journal_skeleton.py` | 日次の全指標（列は [derived-data.md](derived-data.md)）。対話で足すパネルの材料 |
 
