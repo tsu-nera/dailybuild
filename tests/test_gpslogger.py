@@ -83,3 +83,35 @@ def test_drop_jumps_output_is_same_gpx_with_fewer_trkpts():
     segs = root.findall(f'.//{{{GPX_NS}}}trkseg')
     assert [len(s.findall(f'{{{GPX_NS}}}trkpt')) for s in segs] == [1, 2]
     assert dropped == 1
+
+
+# --- is_stale: 同期が止まったのを黙って通さない（11-15〜11-29 に2週間気づかなかった） ---
+
+NOW = dt.datetime(2026, 11, 29, 3, 0, tzinfo=dt.timezone.utc)
+
+
+def _touch(path, at):
+    _write(path, 10)
+    import os
+    os.utime(path, (at.timestamp(), at.timestamp()))
+
+
+def test_stale_when_no_gpx(tmp_path):
+    assert gpslogger.is_stale(tmp_path, NOW)
+
+
+def test_fresh_when_newest_file_recent(tmp_path):
+    _touch(tmp_path / '20261115.gpx', NOW - dt.timedelta(days=14))
+    _touch(tmp_path / '20261129.gpx', NOW - dt.timedelta(minutes=5))
+    assert not gpslogger.is_stale(tmp_path, NOW)
+
+
+def test_stale_when_newest_file_old(tmp_path):
+    _touch(tmp_path / '20261115.gpx', NOW - dt.timedelta(days=14))
+    assert gpslogger.is_stale(tmp_path, NOW)
+
+
+def test_foreign_files_do_not_count_as_fresh(tmp_path):
+    _touch(tmp_path / '20261115.gpx', NOW - dt.timedelta(days=14))
+    _touch(tmp_path / 'notes.gpx', NOW)                     # Syncthing の一時ファイルなど
+    assert gpslogger.is_stale(tmp_path, NOW)

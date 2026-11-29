@@ -31,6 +31,11 @@ bv5200（GPSLogger、60秒ごと）→ Syncthing（送信のみ）→ vaio ~/gps
   公開ポートは DNAT なので mouse 本体の `ss` には接続が出ない。ログで見る
 - 記録係は GPSLogger。公式アプリは記録しない（止めてある）。サーバーが寝ている間の点を後で送る保証が無く、
   初日に12時間分が端末に溜まった。GPSLogger 組み込みの Dawarich 送信も失敗時に再送しないので使わない
+- **端末の記録・同期が止まると、その間の位置は戻らない。** GPSLogger は「起動時に記録開始」、Syncthing-Fork は「動作 → 自動起動」を
+  オンにしておく（既定はオフで、電池切れの再起動から2週間止まっていた）。vaio の `gpslogger.py check`（1時間ごとの timer と日次）が
+  同期の止まりを見つけ、HA Companion App の `command_broadcast_intent` で両方を起こす（画面ロック中でも届く）。
+  Syncthing-Fork は「ブロードキャストによるサービス制御」がオンのときだけ受ける。**強制停止されたアプリ（最近のアプリから消した）と
+  HA アプリ自体が止まっているときは届かない**ので、check は失敗を出し続け、人が端末で開くしかない
 - 「Dawarich 軌跡」「Dawarich 場所」は週次（`weekly-fetch.sh`）で、先に `wake-mouse` で起こす。起きなければスキップして次回に追いつく
 
 ## 落とし穴

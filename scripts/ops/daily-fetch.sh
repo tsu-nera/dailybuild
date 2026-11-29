@@ -45,6 +45,8 @@ fi
 step "運動の軌跡"     uv run python scripts/exercise_route.py fetch
 # GPSLogger の GPX（Syncthing で vaio に届く）を前日分まで private へ
 step "GPSLogger"     uv run python scripts/gpslogger.py fetch
+# 記録・同期が止まっていたら HA 経由で端末のアプリを起こす（1時間ごとの timer と同じ。止まっていれば失敗に出す）
+step "GPSLogger 同期" uv run python scripts/gpslogger.py check
 # Dawarich（import-routes / capture-places）は mouse が寝ていると timeout まで待つので weekly-fetch.sh へ移した
 step "HealthPlanet"  uv run python scripts/fetch_healthplanet.py
 # Hevy の export 取得。セッションの有無は Health Connect 経由で exercise.csv に

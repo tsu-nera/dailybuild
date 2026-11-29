@@ -1,0 +1,9 @@
+[Unit]
+Description=GPSLogger の同期の見張り（1時間ごと。止まっている間の位置は戻らないので日次より細かく見る）
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target
