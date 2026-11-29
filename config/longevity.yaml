@@ -90,7 +90,7 @@ metrics:
       {csv: data/healthplanet_innerscan.csv, column: 'ffmi', date_column: date, kind: daily},
     ]}
   - {key: grip, card: true, name: '握力', section: 3, unit: 'kg', sources: [
-      {csv: data/grip.csv, column: 'grip_kg', date_column: date, kind: daily, optional: true},
+      {csv: data/grip.csv, column: 'grip_kg', date_column: date, kind: daily},
     ]}
   - {key: dexa, name: 'DEXA（骨密度・体組成）', section: 3, unit: '', sources: []}
   - {key: sleep_hours, name: '睡眠時間', section: 4, unit: '時間', sources: [

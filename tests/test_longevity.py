@@ -48,10 +48,9 @@ def test_repository_registry_loads():
         assert key in items
     for key in ('apob', 'fasting_insulin', 'dexa'):
         assert items[key].sources == ()
-    # 握力は最初の回答で CSV ができるまで無くてよい（optional）
     assert items['grip'].card
-    assert [(s.csv, s.column, s.optional) for s in items['grip'].sources] == [
-        ('data/grip.csv', 'grip_kg', True)]
+    assert [(s.csv, s.column) for s in items['grip'].sources] == [
+        ('data/grip.csv', 'grip_kg')]
     assert len(items['bp_systolic'].sources) == 3
 
 
