@@ -29,6 +29,7 @@ Toggl Focus の習慣（クライアント `良い習慣` / `悪い習慣` の�
 | `goals` | habits | 目標 | 毎日見る一覧。1行1目標の表（目標・今週・先週）と、折りたたんだデータ鮮度 | 週単位の表 |
 | `early-rising` | habits | 早起き | 今週の睡眠・入床/離床の達成・負債、夜ごと・週ごとの推移 | 週単位の表 |
 | `meditation` | habits | 瞑想 | 1日ごとの時間、週ごとの合計・回数（棒は月曜の位置）、1回ごとの記録（Toggl Focus の「瞑想」、`lib/meditation.py`） | 90日 |
+| `time` | habits | 時間 | Toggl のサマリーレポートの初期表示と同じ（合計・日ごとのプロジェクト別の積み上げ・プロジェクト別の円と表）。Toggl Focus の全エントリ（睡眠などの自動エントリも含む）を時間範囲で絞って足す（`lib/toggl/summary.py`） | 今週 |
 | `longevity` | health | 老化 | 区画別の老化の指標（台帳 `config/longevity.yaml`）。網羅表（区画0〜9）と、区画0〜8の折りたたみ行に月次の線・検査値の点と表（区画9は測っている指標が無く網羅表だけ）。PAF は satoru の session_log をリポジトリ外から直接読む | 10年 |
 | `body` | health | 体 | 体重・除脂肪量・筋肉量・体脂肪率・体水分率・FFMI・サイクリング・タンパク質 | 90日 |
 | `strength` | health | 筋トレ | 上に時間範囲で絞った数値カード（トレーニング・時間・ボリューム・セット・部位別セット数）、週ごとの頻度・時間・ボリューム（重量のあるセットだけ）・レップ、部位別セット数（Hevy の6部位）と週目標 | 1年 |
@@ -70,13 +71,14 @@ nginx が配るのは次の CSV（`http://files/<name>.csv`）。設定は `scri
 | `strength_weeks` `strength_sets` `strength_muscles` `strength_workouts` | `dashboard.py` | `strength` の画面。部位は Hevy の6部位（`workout.MUSCLE_LABELS`）を目標の有無に関係なく全部出す。Hevy の記録が始まった週から今週まで（記録の無い週は 0）。計算は `lib/analytics/workout.py`（頻度は `weekly_muscle_sets` の `training_days`、時間・ボリューム・レップは `weekly_training_stats`） |
 | `longevity_catalog` `longevity_monthly` `longevity_labs` | `dashboard.py` | `longevity` の画面（`lib/longevity.py`、台帳は `config/longevity.yaml`）。catalog は台帳の全指標1行ずつで、未測定（sources が空）は最終日・件数が空セル。monthly は `kind: daily` の指標の月平均を全期間（最初の月から今月）で横持ち、値の無い月は空セル。labs は `kind: point` の縦持ちで、同じ source・日・key の重複行は1行 |
 | `longevity_now` | `dashboard.py` | `longevity` の上段の数値カード。台帳で `card: true` の指標1行ずつ（先頭に暦年齢）。daily は最後の観測日までの30日平均と、同じ窓を365日前へずらした平均（取得が止まった指標も最後の状態を日付つきで出す）。point は最新と前回の検査値 |
+| `time_daily` | `dashboard.py` | `time` の画面。1行1日1プロジェクトの時間。日をまたぐエントリ（睡眠）は JST の 0時で切ってそれぞれの日に載せる。`date_ms`（日付の UTC 0時）を `${__from}` / `${__to}` と比べて絞り、プロジェクトごとの合計は Grafana の groupBy（sum）。プロジェクト名はデータから出すので、どこにも名前を書かない |
 | `daily` | `dashboard.py` | `body` / `sleep` / `mind` の画面。`metrics_daily.csv` に無い計算（FFMI・ステージ・負債・ベースライン帯・運動・タンパク質）を直近365日ぶん |
 | `metrics_daily` | `journal_skeleton.py` | 日次の全指標（列は [derived-data.md](derived-data.md)）。対話で足すパネルの材料 |
 
 `reports/` の他のファイル（journal の md など）は mount はされるが配らない（nginx の `alias` で1本だけ出す）。
 `events.jsonl` は配らない。Infinity は JSON Lines を読む parser を持たず、確かめられていない（2026-11-10）。
 
-- 計算は **`src/lib/analytics/`**（Markdown のレポートと同じ層。例: FFMI は `body.py`、早起きの判定・週の目安は `sleep/nightly.py`）。`scripts/dashboard.py` は lib の結果を Grafana 用の CSV に並べるだけで、新しい計算をここに書かない（`metrics_daily.csv` は `journal_skeleton.py`）。Grafana では判定も、何で割るかの定義が要る集計（平均・割合）もしない。例外は時間範囲で絞った行を数える・足す（count / sum）ことだけで、範囲は画面で自由に選ぶので前もって計算できない（`strength` の数値カード。行は1行1件の事実にし、`${__from}` / `${__to}`（ミリ秒）と比べる列を持たせる）。
+- 計算は **`src/lib/analytics/`**（Markdown のレポートと同じ層。例: FFMI は `body.py`、早起きの判定・週の目安は `sleep/nightly.py`）。`scripts/dashboard.py` は lib の結果を Grafana 用の CSV に並べるだけで、新しい計算をここに書かない（`metrics_daily.csv` は `journal_skeleton.py`）。Grafana では判定も、何で割るかの定義が要る集計（平均・割合）もしない。例外は時間範囲で絞った行を数える・足す（count / sum）ことだけで、範囲は画面で自由に選ぶので前もって計算できない（`strength` の数値カード・`time` の画面。行は1行1件の事実にし、`${__from}` / `${__to}`（ミリ秒）と比べる列を持たせる）。
   claude.ai 版（同じスクリプトの JSON）と同じ数字になる
 - `dashboard.py` の CSV（上の表）は毎日**全上書き**で、
   `data/` には置かない。欠測は0でなく空セル

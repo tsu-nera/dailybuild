@@ -13,12 +13,13 @@ freshness）としても reports/dashboard/ へ全上書きで書く（docs/graf
 消耗品画面用の consumables.csv / consumable_purchases.csv（lib/consumables.py）、
 お金の画面用の assets.csv / assets_now.csv / goods.csv（lib/assets.py）と balances_daily.csv / balances_now.csv（lib/balances.py）、
 瞑想の画面用の meditation_{daily,weeks,now,muse,eval}.csv（lib/meditation.py。muse・eval は satoru の session_log）、
-老化の画面用の longevity_{catalog,monthly,labs,now}.csv（lib/longevity.py。台帳は config/longevity.yaml）を書く。
+老化の画面用の longevity_{catalog,monthly,labs,now}.csv（lib/longevity.py。台帳は config/longevity.yaml）、
+時間の画面用の time_daily.csv（lib/toggl/summary.py）を書く。
 計算はここに1本で、Grafana 側では集計も判定もしない。習慣の行（goals_list）の日数だけは
 lib/habits/weekly.py が数え、ここでは並べるだけ（数え方を habits_daily.csv に1本化するため）。
 
 Usage:
-    uv run scripts/dashboard.py build [--only goals,daily,consumables,assets,balances,meditation,strength,longevity] [--weeks 8]
+    uv run scripts/dashboard.py build [--only goals,daily,consumables,assets,balances,meditation,strength,longevity,time] [--weeks 8]
                                       [--out tmp/dashboard/goals.json] [--csv-dir reports/dashboard]
         --only を省くと全グループ。指定したグループの CSV だけ作り直す（台帳を書いた直後・相場を引いた
         直後に Grafana へ反映する用。全体は約10秒）。--out の JSON は goals を作ったときだけ書く
@@ -43,6 +44,7 @@ from lib.analytics import workout  # noqa: E402
 from lib.habits import config as habits_config  # noqa: E402
 from lib.habits import weekly as habits_weekly  # noqa: E402
 from lib.toggl import focus as toggl_focus  # noqa: E402
+from lib.toggl import summary as toggl_summary  # noqa: E402
 from lib.analytics.sleep.nightly import (  # noqa: E402
     SLEEP_PER_NIGHT_H, build_nights, debt_by_day, main_sleep, week_label)
 from lib.utils.private_data import ensure_dir, require_private_path, require_private_write  # noqa: E402
@@ -133,6 +135,8 @@ COLUMNS = {
     'longevity_monthly': ['month'] + longevity.monthly_keys(longevity.load_registry()),
     'longevity_labs': longevity.LABS_COLUMNS,
     'longevity_now': longevity.NOW_COLUMNS,
+    # 時間の画面（lib/toggl/summary.py）。1行1日1プロジェクト。Grafana が時間範囲で絞って足す
+    'time_daily': toggl_summary.COLUMNS,
 }
 
 
@@ -448,6 +452,7 @@ GROUPS = {
     'meditation': lambda today, weeks: meditation_tables(today),
     'strength': lambda today, weeks: strength_tables(today),
     'longevity': lambda today, weeks: longevity_tables(today),
+    'time': lambda today, weeks: {'time_daily': toggl_summary.build(require_private_path(TOGGL_FOCUS_CSV), today)},
 }
 
 
