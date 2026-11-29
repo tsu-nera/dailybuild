@@ -1,118 +1,138 @@
 {
-  "uid": "longevity",
-  "title": "老化",
-  "tags": [
-    "dailybuild",
-    "health"
-  ],
-  "timezone": "utc",
-  "schemaVersion": 41,
-  "editable": true,
-  "refresh": "",
-  "time": {
-    "from": "now-10y",
-    "to": "now+1d"
-  },
   "annotations": {
     "list": []
   },
+  "editable": true,
   "links": [
     {
-      "title": "健康",
-      "type": "dashboards",
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
       "tags": [
         "health"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": false
+      "title": "健康",
+      "type": "dashboards"
     },
     {
-      "title": "習慣",
-      "type": "dashboards",
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
       "tags": [
         "habits"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": false
+      "title": "習慣",
+      "type": "dashboards"
     },
     {
-      "title": "お金",
-      "type": "dashboards",
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
       "tags": [
         "money"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": false
+      "title": "お金",
+      "type": "dashboards"
     },
     {
-      "title": "暮らし",
-      "type": "dashboards",
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
       "tags": [
         "home"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": false
+      "title": "暮らし",
+      "type": "dashboards"
     },
     {
-      "title": "筋トレ",
-      "type": "link",
-      "url": "/d/strength",
       "asDropdown": false,
       "includeVars": false,
-      "keepTime": false
+      "keepTime": false,
+      "title": "筋トレ",
+      "type": "link",
+      "url": "/d/strength"
     },
     {
-      "title": "入力（習慣）",
-      "type": "dashboards",
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
       "tags": [
         "habits"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": false
+      "title": "入力（習慣）",
+      "type": "dashboards"
     }
   ],
   "panels": [
     {
-      "id": 1,
-      "type": "table",
-      "title": "網羅表（未測定は空欄）",
-      "description": "台帳（config/longevity.yaml）の全指標。最終日・件数が空の行は未測定。区画4〜9は別 issue で足す",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 26,
+      "panels": [],
+      "title": "区画0 年齢と余命",
+      "type": "row"
+    },
+    {
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "dashboard-files"
       },
+      "description": "暦年齢・体内年齢（タニタの体組成計の推定。計算式は非公開なので参考値、30日平均）・人生の第何週か（生まれた週を第1週）",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "${__data.fields.name}"
+              }
+            ]
+          }
+        ]
+      },
       "gridPos": {
+        "h": 4,
+        "w": 9,
         "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 12
+        "y": 1
+      },
+      "id": 900,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
       },
       "targets": [
         {
-          "refId": "A",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "type": "csv",
-          "source": "url",
-          "parser": "backend",
-          "format": "table",
-          "url_options": {
-            "method": "GET"
-          },
-          "url": "http://files/longevity_catalog.csv",
           "columns": [
-            {
-              "selector": "section",
-              "text": "区画",
-              "type": "number"
-            },
             {
               "selector": "key",
               "text": "key",
@@ -120,110 +140,845 @@
             },
             {
               "selector": "name",
-              "text": "指標",
+              "text": "name",
               "type": "string"
             },
             {
-              "selector": "unit",
-              "text": "単位",
-              "type": "string"
-            },
-            {
-              "selector": "last_date",
-              "text": "最終日",
-              "type": "string"
-            },
-            {
-              "selector": "count",
-              "text": "件数",
+              "selector": "value",
+              "text": "value",
               "type": "number"
+            },
+            {
+              "selector": "label",
+              "text": "label",
+              "type": "string"
             }
-          ]
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm"
-      }
-    },
-    {
-      "id": 26,
-      "type": "row",
-      "title": "区画0 総合",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 12,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
-          "id": 11,
-          "type": "timeseries",
-          "title": "体内年齢（歳）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
+          ],
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "gridPos": {
-            "x": 0,
-            "y": 13,
-            "w": 12,
-            "h": 8
+          "filterExpression": "key == \"age\" || key == \"body_age\" || key == \"life_week\"",
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_now.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "年齢",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "prev_value": 1,
+              "value": 0
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "到達予定日 = 直近の誕生日 + 生命表（令和6年簡易生命表・男）の平均余命。指標で調整した余命は使わない（余命の差は合計しない）。lib/longevity.py の life_week_rows",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
           },
-          "targets": [
+          "decimals": 0,
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "${__data.fields.name}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 9,
+        "y": 1
+      },
+      "id": 930,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
-              "columns": [
-                {
-                  "selector": "month",
-                  "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "body_age",
-                  "text": "体内年齢",
-                  "type": "number"
-                }
-              ]
+              "selector": "key",
+              "text": "key",
+              "type": "string"
+            },
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "value",
+              "text": "value",
+              "type": "number"
+            },
+            {
+              "selector": "label",
+              "text": "label",
+              "type": "string"
             }
           ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "filterExpression": "key == \"weeks_left\" || key == \"days_left\"",
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_now.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "残り（生命表の平均余命まで）",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "prev_value": 1,
+              "value": 0
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "令和6年簡易生命表（男）の暦年齢の平均余命と、それを今年に足した到達年。平均的な日本人男性の値で、本人の指標は入っていない",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "平均余命"
+              },
+              {
+                "id": "unit",
+                "value": "年"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reach_year"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "到達年"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 7,
+        "x": 17,
+        "y": 1
+      },
+      "id": 920,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 28
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "key",
+              "text": "key",
+              "type": "string"
+            },
+            {
+              "selector": "value",
+              "text": "value",
+              "type": "number"
+            },
+            {
+              "selector": "reach_year",
+              "text": "reach_year",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "filterExpression": "key == \"life_expectancy\"",
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_lifespan.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "平均余命（生命表）",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "key": true
+            },
+            "indexByName": {
+              "reach_year": 1,
+              "value": 0
+            }
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "生まれてから到達予定日までのうち経過した割合（%）。割り算は dashboard.py 側",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "max": 100,
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 931,
+      "options": {
+        "displayMode": "basic",
+        "namePlacement": "hidden",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "/^value$/",
+          "values": true
+        },
+        "showUnfilled": true,
+        "valueMode": "text"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "key",
+              "text": "key",
+              "type": "string"
+            },
+            {
+              "selector": "value",
+              "text": "value",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "filterExpression": "key == \"life_progress\"",
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_now.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "経過（生まれてから平均余命まで）",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "論文のハザード比を生命表の死亡率に比例ハザードとして掛け、平均余命との差を出したもの。指標どうしが相関する（Fitbit の VO2max は安静時心拍から推定）ので足し合わせない。年齢とともに効果が弱まることは入れていないので大きめに出る。血圧は SBP<140 では全死亡が減らないとする再解析（Brunström 2018）があり、最も弱い。基準値・HR・打ち切りは config/longevity.yaml の hazard。出典: VO2max=Kodama 2009 JAMA（1MET毎0.87、+3METで打ち切り）、安静時心拍=Zhang 2016 CMAJ（10bpm毎1.09、Aune 2017 は1.17）、収縮期血圧=Ettehad 2016 Lancet（10mmHg毎0.87、115で打ち切り）。心拍と血圧の基準値は仮",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "name"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "指標"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "今の値"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unit"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "単位"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "date"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "観測日"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ref"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "基準値"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "clamped"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "打ち切り後"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hr"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "HR"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "life_diff"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "余命の差（年）"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cite"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "出典"
+              },
+              {
+                "id": "custom.width",
+                "value": 420
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 921,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "key",
+              "text": "key",
+              "type": "string"
+            },
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "value",
+              "text": "value",
+              "type": "number"
+            },
+            {
+              "selector": "unit",
+              "text": "unit",
+              "type": "string"
+            },
+            {
+              "selector": "date",
+              "text": "date",
+              "type": "string"
+            },
+            {
+              "selector": "ref",
+              "text": "ref",
+              "type": "number"
+            },
+            {
+              "selector": "clamped",
+              "text": "clamped",
+              "type": "number"
+            },
+            {
+              "selector": "hr",
+              "text": "hr",
+              "type": "number"
+            },
+            {
+              "selector": "life_diff",
+              "text": "life_diff",
+              "type": "number"
+            },
+            {
+              "selector": "cite",
+              "text": "cite",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "filterExpression": "key != \"life_expectancy\"",
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_lifespan.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "余命の差（指標ごと。合計しない）",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "cite": true,
+              "clamped": true,
+              "key": true,
+              "unit": true
+            },
+            "indexByName": {
+              "date": 3,
+              "hr": 5,
+              "life_diff": 1,
+              "name": 0,
+              "ref": 4,
+              "value": 2
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "月平均（longevity_monthly.csv）。暦年齢はその月の1日時点の満年齢。体内年齢はタニタの推定で計算式は非公開なので参考値",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "pointSize": 4,
+            "showPoints": "always",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "month",
+              "text": "month",
+              "timestampFormat": "2006-01-02",
+              "type": "timestamp"
+            },
+            {
+              "selector": "body_age",
+              "text": "体内年齢",
+              "type": "number"
+            },
+            {
+              "selector": "calendar_age",
+              "text": "暦年齢",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_monthly.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "体内年齢と暦年齢（歳）",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 933,
+      "panels": [],
+      "title": "指標の今と1年前",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "config/longevity.yaml で card: true の指標。日次の指標は最後の観測日までの30日平均と、同じ窓の1年前。検査の指標は最新と前回。台帳に card: true を足せば行が増える",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 932,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "section",
+              "text": "section",
+              "type": "number"
+            },
+            {
+              "selector": "name",
+              "text": "name",
+              "type": "string"
+            },
+            {
+              "selector": "unit",
+              "text": "unit",
+              "type": "string"
+            },
+            {
+              "selector": "value",
+              "text": "value",
+              "type": "number"
+            },
+            {
+              "selector": "label",
+              "text": "label",
+              "type": "string"
+            },
+            {
+              "selector": "prev_value",
+              "text": "prev_value",
+              "type": "number"
+            },
+            {
+              "selector": "prev_label",
+              "text": "prev_label",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "filterExpression": "section > 0",
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/longevity_now.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "指標の今と1年前（前回）",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "section": true
+            },
+            "indexByName": {
+              "label": 2,
+              "name": 0,
+              "prev_label": 4,
+              "prev_value": 3,
+              "unit": 5,
+              "value": 1
+            },
+            "renameByName": {
+              "label": "時点",
+              "name": "指標",
+              "prev_label": "比較の時点",
+              "prev_value": "比較",
+              "unit": "単位",
+              "value": "今"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "id": 27,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -241,6 +996,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 14
+          },
+          "id": 12,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -251,80 +1013,59 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        }
-      ]
-    },
-    {
-      "id": 27,
-      "type": "row",
-      "title": "区画1 心肺・血管",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
-          "id": 12,
-          "type": "timeseries",
-          "title": "VO2max（ml/kg/min）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 14,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "vo2max",
                   "text": "VO2max",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "VO2max（ml/kg/min）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -342,6 +1083,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 14
+          },
+          "id": 13,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -352,44 +1100,15 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 13,
-          "type": "timeseries",
-          "title": "安静時心拍（bpm）・HRV（ms）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 14,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "rhr",
@@ -401,22 +1120,44 @@
                   "text": "HRV",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "安静時心拍（bpm）・HRV（ms）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml。家庭の測定（HealthPlanet）",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -434,6 +1175,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 22
+          },
+          "id": 14,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -444,44 +1192,15 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 14,
-          "type": "timeseries",
-          "title": "血圧（mmHg）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml。家庭の測定（HealthPlanet）",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 22,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "bp_systolic",
@@ -493,22 +1212,426 @@
                   "text": "拡張期",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "血圧（mmHg）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "fieldConfig": {
             "defaults": {
               "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
+                "barAlignment": 0,
+                "drawStyle": "points",
                 "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 30
+          },
+          "id": 15,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"bp_systolic\" || key == \"bp_diastolic\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "血圧（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 30
+          },
+          "id": 16,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "日付",
+                  "type": "string"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                },
+                {
+                  "selector": "unit",
+                  "text": "単位",
+                  "type": "string"
+                },
+                {
+                  "selector": "source",
+                  "text": "ソース",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"bp_systolic\" || key == \"bp_diastolic\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "血圧（検査の表）",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 38
+          },
+          "id": 17,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"ldl\" || key == \"hdl\" || key == \"tg\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "脂質（LDL・HDL・中性脂肪）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 38
+          },
+          "id": 18,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "日付",
+                  "type": "string"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                },
+                {
+                  "selector": "unit",
+                  "text": "単位",
+                  "type": "string"
+                },
+                {
+                  "selector": "source",
+                  "text": "ソース",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"ldl\" || key == \"hdl\" || key == \"tg\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "脂質（LDL・HDL・中性脂肪）（検査の表）",
+          "type": "table"
+        }
+      ],
+      "title": "区画1 心肺・血管",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "id": 28,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -526,458 +1649,76 @@
             },
             "overrides": []
           },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          }
-        },
-        {
-          "id": 15,
-          "type": "timeseries",
-          "title": "血圧（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
           "gridPos": {
+            "h": 8,
+            "w": 12,
             "x": 0,
-            "y": 30,
-            "w": 12,
-            "h": 8
+            "y": 15
           },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"bp_systolic\" || key == \"bp_diastolic\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 16,
-          "type": "table",
-          "title": "血圧（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 30,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "日付",
-                  "type": "string"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                },
-                {
-                  "selector": "unit",
-                  "text": "単位",
-                  "type": "string"
-                },
-                {
-                  "selector": "source",
-                  "text": "ソース",
-                  "type": "string"
-                }
-              ],
-              "filterExpression": "key == \"bp_systolic\" || key == \"bp_diastolic\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
-        },
-        {
-          "id": 17,
-          "type": "timeseries",
-          "title": "脂質（LDL・HDL・中性脂肪）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 38,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"ldl\" || key == \"hdl\" || key == \"tg\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 18,
-          "type": "table",
-          "title": "脂質（LDL・HDL・中性脂肪）（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 38,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "日付",
-                  "type": "string"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                },
-                {
-                  "selector": "unit",
-                  "text": "単位",
-                  "type": "string"
-                },
-                {
-                  "selector": "source",
-                  "text": "ソース",
-                  "type": "string"
-                }
-              ],
-              "filterExpression": "key == \"ldl\" || key == \"hdl\" || key == \"tg\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
-        }
-      ]
-    },
-    {
-      "id": 28,
-      "type": "row",
-      "title": "区画2 代謝",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 14,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
           "id": 19,
-          "type": "timeseries",
-          "title": "内臓脂肪レベル",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 15,
-            "w": 12,
-            "h": 8
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "visceral_fat",
                   "text": "内臓脂肪レベル",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "内臓脂肪レベル",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "fieldConfig": {
             "defaults": {
               "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
+                "barAlignment": 0,
+                "drawStyle": "points",
                 "fillOpacity": 0,
-                "pointSize": 4,
+                "lineWidth": 1,
+                "pointSize": 7,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -995,6 +1736,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 23
+          },
+          "id": 20,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -1005,44 +1753,15 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 20,
-          "type": "timeseries",
-          "title": "代謝（HbA1c・空腹時血糖・GA・腹囲）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 23,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
               "columns": [
                 {
                   "selector": "date",
                   "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "key",
@@ -1060,50 +1779,23 @@
                   "type": "number"
                 }
               ],
-              "filterExpression": "key == \"hba1c\" || key == \"fasting_glucose\" || key == \"ga\" || key == \"waist\""
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"hba1c\" || key == \"fasting_glucose\" || key == \"ga\" || key == \"waist\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
+          "title": "代謝（HbA1c・空腹時血糖・GA・腹囲）（検査）",
           "transformations": [
             {
               "id": "prepareTimeSeries",
@@ -1111,38 +1803,36 @@
                 "format": "multi"
               }
             }
-          ]
+          ],
+          "type": "timeseries"
         },
         {
-          "id": 21,
-          "type": "table",
-          "title": "代謝（HbA1c・空腹時血糖・GA・腹囲）（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
           "gridPos": {
-            "x": 12,
-            "y": 23,
+            "h": 8,
             "w": 12,
-            "h": 8
+            "x": 12,
+            "y": 23
+          },
+          "id": 21,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
               "columns": [
                 {
                   "selector": "date",
@@ -1175,72 +1865,101 @@
                   "type": "string"
                 }
               ],
-              "filterExpression": "key == \"hba1c\" || key == \"fasting_glucose\" || key == \"ga\" || key == \"waist\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
-        }
-      ]
-    },
-    {
-      "id": 29,
-      "type": "row",
-      "title": "区画3 筋・骨・脂肪",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 15,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
-          "id": 22,
-          "type": "timeseries",
-          "title": "体重（kg）・骨量（kg）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 16,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
               "datasource": {
                 "type": "yesoreyeram-infinity-datasource",
                 "uid": "dashboard-files"
               },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
+              "filterExpression": "key == \"hba1c\" || key == \"fasting_glucose\" || key == \"ga\" || key == \"waist\"",
               "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
               "url_options": {
                 "method": "GET"
+              }
+            }
+          ],
+          "title": "代謝（HbA1c・空腹時血糖・GA・腹囲）（検査の表）",
+          "type": "table"
+        }
+      ],
+      "title": "区画2 代謝",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 29,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 4,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
               },
-              "url": "http://files/longevity_monthly.csv",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "id": 22,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "weight",
@@ -1252,22 +1971,44 @@
                   "text": "骨量",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "体重（kg）・骨量（kg）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -1285,6 +2026,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "id": 23,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -1295,66 +2043,59 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 23,
-          "type": "timeseries",
-          "title": "体脂肪率（%）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 16,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "body_fat_rate",
                   "text": "体脂肪率",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "体脂肪率（%）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -1372,6 +2113,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 24,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -1382,44 +2130,15 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 24,
-          "type": "timeseries",
-          "title": "FFMI（kg/m²）・筋質点数",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 24,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "ffmi",
@@ -1431,22 +2150,58 @@
                   "text": "筋質点数",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "FFMI（kg/m²）・筋質点数",
+          "type": "timeseries"
+        }
+      ],
+      "title": "区画3 筋・骨・脂肪",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 49,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -1464,6 +2219,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 17
+          },
+          "id": 30,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -1474,80 +2236,59 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        }
-      ]
-    },
-    {
-      "id": 49,
-      "type": "row",
-      "title": "区画4 睡眠",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
-          "id": 30,
-          "type": "timeseries",
-          "title": "睡眠時間（時間）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 17,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "sleep_hours",
                   "text": "睡眠時間",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "睡眠時間（時間）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "line",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -1565,6 +2306,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 17
+          },
+          "id": 31,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -1575,66 +2323,1105 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 31,
-          "type": "timeseries",
-          "title": "睡眠効率（%）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 17,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "sleep_efficiency",
                   "text": "睡眠効率",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "睡眠効率（%）",
+          "type": "timeseries"
+        }
+      ],
+      "title": "区画4 睡眠",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 50,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "fieldConfig": {
             "defaults": {
               "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
+                "barAlignment": 0,
+                "drawStyle": "points",
                 "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 18
+          },
+          "id": 32,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"hb\" || key == \"ht\" || key == \"mchc\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "ヘモグロビン（g/dL）・ヘマトクリット・MCHC（%）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 18
+          },
+          "id": 33,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"mcv\" || key == \"mch\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "MCV（fL）・MCH（pg）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 26
+          },
+          "id": 34,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"rbc\" || key == \"plt\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "赤血球数・血小板数（万/μL）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 26
+          },
+          "id": 35,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"wbc\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "白血球数（/μL）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 34
+          },
+          "id": 36,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "日付",
+                  "type": "string"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                },
+                {
+                  "selector": "unit",
+                  "text": "単位",
+                  "type": "string"
+                },
+                {
+                  "selector": "source",
+                  "text": "ソース",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"hb\" || key == \"rbc\" || key == \"ht\" || key == \"mcv\" || key == \"mch\" || key == \"mchc\" || key == \"wbc\" || key == \"plt\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "血算（検査の表）",
+          "type": "table"
+        }
+      ],
+      "title": "区画5 血液・免疫・炎症",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 51,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 19
+          },
+          "id": 37,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"ast\" || key == \"alt\" || key == \"ggt\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "肝酵素（AST・ALT・γ-GTP、U/L）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 19
+          },
+          "id": 38,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"total_protein\" || key == \"albumin\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "総蛋白・アルブミン（g/dL）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 27
+          },
+          "id": 39,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"creatinine\" || key == \"uric_acid\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "クレアチニン・尿酸（mg/dL）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 27
+          },
+          "id": 40,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"egfr\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "eGFR（mL/min/1.73m²）（検査）",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 35
+          },
+          "id": 41,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "日付",
+                  "type": "string"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                },
+                {
+                  "selector": "unit",
+                  "text": "単位",
+                  "type": "string"
+                },
+                {
+                  "selector": "source",
+                  "text": "ソース",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"ast\" || key == \"alt\" || key == \"ggt\" || key == \"total_protein\" || key == \"albumin\" || key == \"creatinine\" || key == \"egfr\" || key == \"uric_acid\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "肝・腎（検査の表）",
+          "type": "table"
+        }
+      ],
+      "title": "区画6 肝・腎",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 52,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml。satoru の session_log の tp_iaf_hz（側頭後部）。除外率が高い回は除く",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 4,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -1652,1122 +3439,76 @@
             },
             "overrides": []
           },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": 50,
-      "type": "row",
-      "title": "区画5 血液・免疫・炎症",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 17,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
-          "id": 32,
-          "type": "timeseries",
-          "title": "ヘモグロビン（g/dL）・ヘマトクリット・MCHC（%）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
           "gridPos": {
+            "h": 8,
+            "w": 12,
             "x": 0,
-            "y": 18,
-            "w": 12,
-            "h": 8
+            "y": 20
           },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"hb\" || key == \"ht\" || key == \"mchc\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 33,
-          "type": "timeseries",
-          "title": "MCV（fL）・MCH（pg）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 18,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"mcv\" || key == \"mch\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 34,
-          "type": "timeseries",
-          "title": "赤血球数・血小板数（万/μL）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 26,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"rbc\" || key == \"plt\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 35,
-          "type": "timeseries",
-          "title": "白血球数（/μL）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 26,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"wbc\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 36,
-          "type": "table",
-          "title": "血算（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 34,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "日付",
-                  "type": "string"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                },
-                {
-                  "selector": "unit",
-                  "text": "単位",
-                  "type": "string"
-                },
-                {
-                  "selector": "source",
-                  "text": "ソース",
-                  "type": "string"
-                }
-              ],
-              "filterExpression": "key == \"hb\" || key == \"rbc\" || key == \"ht\" || key == \"mcv\" || key == \"mch\" || key == \"mchc\" || key == \"wbc\" || key == \"plt\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
-        }
-      ]
-    },
-    {
-      "id": 51,
-      "type": "row",
-      "title": "区画6 肝・腎",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 18,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
-          "id": 37,
-          "type": "timeseries",
-          "title": "肝酵素（AST・ALT・γ-GTP、U/L）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 19,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"ast\" || key == \"alt\" || key == \"ggt\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 38,
-          "type": "timeseries",
-          "title": "総蛋白・アルブミン（g/dL）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 19,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"total_protein\" || key == \"albumin\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 39,
-          "type": "timeseries",
-          "title": "クレアチニン・尿酸（mg/dL）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 27,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"creatinine\" || key == \"uric_acid\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 40,
-          "type": "timeseries",
-          "title": "eGFR（mL/min/1.73m²）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 27,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"egfr\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 41,
-          "type": "table",
-          "title": "肝・腎（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 35,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "日付",
-                  "type": "string"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                },
-                {
-                  "selector": "unit",
-                  "text": "単位",
-                  "type": "string"
-                },
-                {
-                  "selector": "source",
-                  "text": "ソース",
-                  "type": "string"
-                }
-              ],
-              "filterExpression": "key == \"ast\" || key == \"alt\" || key == \"ggt\" || key == \"total_protein\" || key == \"albumin\" || key == \"creatinine\" || key == \"egfr\" || key == \"uric_acid\""
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
-        }
-      ]
-    },
-    {
-      "id": 52,
-      "type": "row",
-      "title": "区画7 脳・こころ",
-      "collapsed": true,
-      "gridPos": {
-        "x": 0,
-        "y": 19,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [
-        {
           "id": 42,
-          "type": "timeseries",
-          "title": "PAF（Hz）",
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml。satoru の session_log の tp_iaf_hz（側頭後部）。除外率が高い回は除く",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 0,
-            "y": 20,
-            "w": 12,
-            "h": 8
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_monthly.csv",
               "columns": [
                 {
                   "selector": "month",
                   "text": "month",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "paf",
                   "text": "PAF",
                   "type": "number"
                 }
-              ]
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "PAF（Hz）",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "fieldConfig": {
             "defaults": {
               "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
+                "barAlignment": 0,
+                "drawStyle": "points",
                 "fillOpacity": 0,
-                "pointSize": 4,
+                "lineWidth": 1,
+                "pointSize": 7,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -2785,6 +3526,13 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 20
+          },
+          "id": 43,
           "options": {
             "legend": {
               "displayMode": "list",
@@ -2795,44 +3543,15 @@
               "mode": "multi",
               "sort": "none"
             }
-          }
-        },
-        {
-          "id": 43,
-          "type": "timeseries",
-          "title": "PHQ-9 合計（点）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "gridPos": {
-            "x": 12,
-            "y": 20,
-            "w": 12,
-            "h": 8
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
               "columns": [
                 {
                   "selector": "date",
                   "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "key",
@@ -2850,50 +3569,23 @@
                   "type": "number"
                 }
               ],
-              "filterExpression": "key == \"phq9\""
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"phq9\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
+          "title": "PHQ-9 合計（点）（検査）",
           "transformations": [
             {
               "id": "prepareTimeSeries",
@@ -2901,38 +3593,36 @@
                 "format": "multi"
               }
             }
-          ]
+          ],
+          "type": "timeseries"
         },
         {
-          "id": 44,
-          "type": "table",
-          "title": "PHQ-9 合計（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
           "gridPos": {
-            "x": 0,
-            "y": 28,
+            "h": 8,
             "w": 12,
-            "h": 8
+            "x": 0,
+            "y": 28
+          },
+          "id": 44,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
               "columns": [
                 {
                   "selector": "date",
@@ -2965,105 +3655,164 @@
                   "type": "string"
                 }
               ],
-              "filterExpression": "key == \"phq9\""
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"phq9\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
+          "title": "PHQ-9 合計（検査の表）",
+          "type": "table"
         }
-      ]
+      ],
+      "title": "区画7 脳・こころ",
+      "type": "row"
     },
     {
-      "id": 53,
-      "type": "row",
-      "title": "区画8 目・歯・皮膚",
       "collapsed": true,
       "gridPos": {
-        "x": 0,
-        "y": 20,
+        "h": 1,
         "w": 24,
-        "h": 1
+        "x": 0,
+        "y": 37
       },
+      "id": 53,
       "panels": [
         {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 7,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 21
+          },
           "id": 45,
-          "type": "timeseries",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"va_r\" || key == \"va_l\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
           "title": "視力（右・左）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "gridPos": {
-            "x": 0,
-            "y": 21,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"va_r\" || key == \"va_l\""
-            }
-          ],
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "points",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 7,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -3081,95 +3830,95 @@
             },
             "overrides": []
           },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 21
           },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
           "id": 46,
-          "type": "timeseries",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "date",
+                  "text": "date",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "value",
+                  "text": "値",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"sph_r\" || key == \"sph_l\" || key == \"add_r\" || key == \"add_l\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
           "title": "球面度数・加入度数（右・左、D）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "transformations": [
+            {
+              "id": "prepareTimeSeries",
+              "options": {
+                "format": "multi"
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "gridPos": {
-            "x": 12,
-            "y": 21,
-            "w": 12,
-            "h": 8
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
-              "columns": [
-                {
-                  "selector": "date",
-                  "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
-                },
-                {
-                  "selector": "key",
-                  "text": "key",
-                  "type": "string"
-                },
-                {
-                  "selector": "name",
-                  "text": "指標",
-                  "type": "string"
-                },
-                {
-                  "selector": "value",
-                  "text": "値",
-                  "type": "number"
-                }
-              ],
-              "filterExpression": "key == \"sph_r\" || key == \"sph_l\" || key == \"add_r\" || key == \"add_l\""
-            }
-          ],
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "fieldConfig": {
             "defaults": {
               "custom": {
+                "barAlignment": 0,
                 "drawStyle": "points",
-                "lineWidth": 1,
                 "fillOpacity": 0,
+                "lineWidth": 1,
                 "pointSize": 7,
                 "showPoints": "always",
                 "spanNulls": true,
-                "barAlignment": 0,
                 "stacking": {
-                  "mode": "none",
-                  "group": "A"
+                  "group": "A",
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -3187,62 +3936,32 @@
             },
             "overrides": []
           },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "transformations": [
-            {
-              "id": "prepareTimeSeries",
-              "options": {
-                "format": "multi"
-              }
-            }
-          ]
-        },
-        {
-          "id": 47,
-          "type": "timeseries",
-          "title": "歯（現在歯数・健全歯数・DMF歯数・歯周ポケットの最大コード）（検査）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
           "gridPos": {
+            "h": 8,
+            "w": 12,
             "x": 0,
-            "y": 29,
-            "w": 12,
-            "h": 8
+            "y": 29
+          },
+          "id": 47,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
               "columns": [
                 {
                   "selector": "date",
                   "text": "date",
-                  "type": "timestamp",
-                  "timestampFormat": "2006-01-02"
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
                 },
                 {
                   "selector": "key",
@@ -3260,50 +3979,23 @@
                   "type": "number"
                 }
               ],
-              "filterExpression": "key == \"teeth_present\" || key == \"teeth_sound\" || key == \"dmft\" || key == \"pd_max_code\""
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"teeth_present\" || key == \"teeth_sound\" || key == \"dmft\" || key == \"pd_max_code\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "points",
-                "lineWidth": 1,
-                "fillOpacity": 0,
-                "pointSize": 7,
-                "showPoints": "always",
-                "spanNulls": true,
-                "barAlignment": 0,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
+          "title": "歯（現在歯数・健全歯数・DMF歯数・歯周ポケットの最大コード）（検査）",
           "transformations": [
             {
               "id": "prepareTimeSeries",
@@ -3311,38 +4003,36 @@
                 "format": "multi"
               }
             }
-          ]
+          ],
+          "type": "timeseries"
         },
         {
-          "id": 48,
-          "type": "table",
-          "title": "目・歯（検査の表）",
-          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
+          "description": "検査ごとの値（longevity_labs.csv）。同じソース・同じ日・同じ指標は1行",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto"
+              }
+            },
+            "overrides": []
+          },
           "gridPos": {
-            "x": 12,
-            "y": 29,
+            "h": 8,
             "w": 12,
-            "h": 8
+            "x": 12,
+            "y": 29
+          },
+          "id": 48,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
           },
           "targets": [
             {
-              "refId": "A",
-              "datasource": {
-                "type": "yesoreyeram-infinity-datasource",
-                "uid": "dashboard-files"
-              },
-              "type": "csv",
-              "source": "url",
-              "parser": "backend",
-              "format": "table",
-              "url_options": {
-                "method": "GET"
-              },
-              "url": "http://files/longevity_labs.csv",
               "columns": [
                 {
                   "selector": "date",
@@ -3375,9 +4065,45 @@
                   "type": "string"
                 }
               ],
-              "filterExpression": "key == \"va_r\" || key == \"va_l\" || key == \"sph_r\" || key == \"sph_l\" || key == \"add_r\" || key == \"add_l\" || key == \"teeth_present\" || key == \"teeth_sound\" || key == \"dmft\" || key == \"pd_max_code\""
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "filterExpression": "key == \"va_r\" || key == \"va_l\" || key == \"sph_r\" || key == \"sph_l\" || key == \"add_r\" || key == \"add_l\" || key == \"teeth_present\" || key == \"teeth_sound\" || key == \"dmft\" || key == \"pd_max_code\"",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_labs.csv",
+              "url_options": {
+                "method": "GET"
+              }
             }
           ],
+          "title": "目・歯（検査の表）",
+          "type": "table"
+        }
+      ],
+      "title": "区画8 目・歯・皮膚",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
+      "id": 54,
+      "panels": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "台帳（config/longevity.yaml）の全指標。最終日・件数が空の行は未測定。区画4〜9は別 issue で足す",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3386,12 +4112,85 @@
             },
             "overrides": []
           },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 10
+          },
+          "id": 1,
           "options": {
-            "showHeader": true,
-            "cellHeight": "sm"
-          }
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "section",
+                  "text": "区画",
+                  "type": "number"
+                },
+                {
+                  "selector": "key",
+                  "text": "key",
+                  "type": "string"
+                },
+                {
+                  "selector": "name",
+                  "text": "指標",
+                  "type": "string"
+                },
+                {
+                  "selector": "unit",
+                  "text": "単位",
+                  "type": "string"
+                },
+                {
+                  "selector": "last_date",
+                  "text": "最終日",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "件数",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_catalog.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "網羅表（未測定は空欄）",
+          "type": "table"
         }
-      ]
+      ],
+      "title": "網羅表",
+      "type": "row"
     }
-  ]
+  ],
+  "refresh": "",
+  "schemaVersion": 41,
+  "tags": [
+    "dailybuild",
+    "health"
+  ],
+  "time": {
+    "from": "now-10y",
+    "to": "now+1d"
+  },
+  "timezone": "utc",
+  "title": "老化",
+  "uid": "longevity"
 }
