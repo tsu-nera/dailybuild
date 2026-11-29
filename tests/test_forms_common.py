@@ -317,6 +317,43 @@ def test_generic_show_renders_markdown(generic_env, monkeypatch, capsys):
     assert '- 集中: 0/7 (0%)' in out  # 未回答の日を分母から落とさない
 
 
+# グリッドも score も持たない、数値1問だけのフォーム（握力）
+NO_GRID_DEF = """\
+form_id: FORM_X
+form_title: 握力
+unit: day
+questions:
+  - key: grip_kg
+    label: 握力 (kg)
+    short: 握力
+    column: grip_kg
+    type: number
+    required: true
+"""
+
+
+def test_generic_form_without_grid_builds_items_fetches_and_shows(generic_env, monkeypatch, capsys):
+    conf, form, csv = generic_env(NO_GRID_DEF)
+    items = schema.build_items(conf)
+    assert len(items) == 1 and items[0]['questionItem']['question']['required'] is True
+
+    _serve(monkeypatch, form, [
+        _response(conf, form, _utc(1, 8), grip_kg=38.5),
+        _response(conf, form, _utc(1, 9), grip_kg='abc'),  # パース不能は 0 でなく欠測
+        _response(conf, form, _utc(0, 8), grip_kg=40),
+    ])
+    assert forms.cmd_fetch(argparse.Namespace(key='x')) == 0
+
+    df = pd.read_csv(csv)
+    assert list(df.columns) == ['date', 'updated_at', 'grip_kg']
+    assert pd.isna(df.iloc[0]['grip_kg']) and df.iloc[1]['grip_kg'] == 40
+    assert not (csv.parent / 'x_grid_history.csv').exists()
+
+    capsys.readouterr()
+    assert forms.cmd_show(argparse.Namespace(key='x', review=None, days=7)) == 0
+    assert '- 握力: 1/7 (14%)' in capsys.readouterr().out
+
+
 def test_generic_show_by_review_runs_generic_form(generic_env, monkeypatch, capsys):
     conf, form, _ = generic_env(GENERIC_DEF)
     _serve(monkeypatch, form, [_response(conf, form, _utc(0, 9), energy=3)])

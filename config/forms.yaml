@@ -73,3 +73,13 @@ forms:
     review: null
     fetch: [scripts/phq9.py, fetch, --non-interactive]
     show: null
+
+  - key: grip
+    name: 握力
+    csv: data/grip.csv
+    date_column: date
+    status: active
+    cadence: daily
+    stale_after_days: 3
+    note: ''
+    review: null

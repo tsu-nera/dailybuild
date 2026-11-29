@@ -62,8 +62,10 @@ def write_registry(tmp_path, entries):
 def test_pipeline_rows_are_unchanged_by_registry():
     # 体組成だけフォームの後ろへ移った（フォームは yaml の順で1か所に入る）。行と値は同じ
     rows = js.pipeline_sources(load_forms())
-    assert sorted(rows) == sorted(PIPELINE_BEFORE)
-    assert [r[0] for r in rows] == [
+    # 握力（#338）は導入後に足した行なので基準には含めず、あることだけ確かめる
+    assert sorted(r for r in rows if r[0] != '握力') == sorted(PIPELINE_BEFORE)
+    assert ('握力', 'data/grip.csv', 'date', 3, 'active', '') in rows
+    assert [r[0] for r in rows if r[0] != '握力'] == [
         'Fitbit sleep', 'Fitbit HRV', 'Fitbit activity', '日次記録（朝）', '排便記録',
         'PHQ-9', '体組成', 'Toggl', 'MoneyForward']
 

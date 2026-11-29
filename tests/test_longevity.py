@@ -46,8 +46,12 @@ def test_repository_registry_loads():
                 'fasting_glucose', 'ga', 'visceral_fat', 'waist', 'fasting_insulin', 'weight',
                 'body_fat_rate', 'muscle_quality', 'bone_mass', 'ffmi', 'grip', 'dexa'):
         assert key in items
-    for key in ('apob', 'fasting_insulin', 'grip', 'dexa'):
+    for key in ('apob', 'fasting_insulin', 'dexa'):
         assert items[key].sources == ()
+    # 握力は最初の回答で CSV ができるまで無くてよい（optional）
+    assert items['grip'].card
+    assert [(s.csv, s.column, s.optional) for s in items['grip'].sources] == [
+        ('data/grip.csv', 'grip_kg', True)]
     assert len(items['bp_systolic'].sources) == 3
 
 
@@ -147,6 +151,30 @@ def test_missing_column_raises(tmp_path):
     metrics = load_registry(write_registry(tmp_path, [ENTRY]))
     with pytest.raises(RegistryError, match="'v'"):
         read_observations(metrics, resolver(tmp_path))
+
+
+def test_missing_csv_raises_unless_optional(tmp_path):
+    # CSV が無いのは取得の故障なので既定では落とす。optional は最初の回答前の source 用
+    metrics = load_registry(write_registry(tmp_path, [ENTRY]))
+    with pytest.raises(FileNotFoundError):
+        read_observations(metrics, resolver(tmp_path))
+    opt = {**ENTRY, 'sources': [{**SRC, 'optional': True}]}
+    metrics = load_registry(write_registry(tmp_path, [opt]))
+    assert read_observations(metrics, resolver(tmp_path)) == {'x': []}
+
+
+def test_optional_source_still_checks_columns_when_csv_exists(tmp_path):
+    write_csv(tmp_path, 'data/x.csv', 'date,w\n2026-01-05,1\n')
+    opt = {**ENTRY, 'sources': [{**SRC, 'optional': True}]}
+    metrics = load_registry(write_registry(tmp_path, [opt]))
+    with pytest.raises(RegistryError, match="'v'"):
+        read_observations(metrics, resolver(tmp_path))
+
+
+def test_optional_must_be_bool(tmp_path):
+    bad = {**ENTRY, 'sources': [{**SRC, 'optional': 'yes'}]}
+    with pytest.raises(RegistryError, match='optional'):
+        load_registry(write_registry(tmp_path, [bad]))
 
 
 def test_missing_date_column_raises(tmp_path):

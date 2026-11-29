@@ -9,6 +9,9 @@ config/longevity.yaml（老化の指標の台帳）の読み込みと、Grafana 
 source の任意項目:
 - where: 列名 → 値。すべての列が値と等しい行だけを使う（右目と左目・縦持ちの項目名）。比較は文字列
 - scale: 値に掛ける数（CSV ごとの単位の違いをそろえる）
+- optional: true のとき CSV ファイルが無ければ観測なしとして読み飛ばす（フォームを作った直後など、
+  最初の回答が CSV になる前の source 用。列の typo は optional でも例外。既定は false で、
+  CSV が無いのは取得の故障なので落とす）
 適用の順は where → 数値化 → scale → point の同日重複の除去。where より先に重複を落とすと、
 同じ日の右目と左目が1行に潰れる。
 csv が ~/ で始まるときはリポジトリ外のファイル（resolve 側で扱う）。
@@ -48,7 +51,7 @@ METRIC_OPTIONAL = ('card', 'hazard')
 HAZARD_FIELDS = ('ref', 'per', 'hr', 'cite')
 HAZARD_OPTIONAL = ('clamp', 'combine')
 SOURCE_FIELDS = ('csv', 'column', 'date_column', 'kind')
-SOURCE_OPTIONAL = ('where', 'scale')
+SOURCE_OPTIONAL = ('where', 'scale', 'optional')
 
 SATORU_SESSION_LOG = '~/repo/satoru/logs/session_log.csv'
 
@@ -74,6 +77,7 @@ class Source:
     kind: str
     where: tuple[tuple[str, str], ...] = ()
     scale: float | None = None
+    optional: bool = False
 
 
 @dataclass(frozen=True)
@@ -130,8 +134,11 @@ def _parse_source(entry, where) -> Source:
     scale = entry.get('scale')
     if scale is not None and (isinstance(scale, bool) or not isinstance(scale, int | float)):
         raise RegistryError(f'{where}: scale は数値: {scale!r}')
+    optional = entry.get('optional', False)
+    if not isinstance(optional, bool):
+        raise RegistryError(f'{where}: optional は true / false: {optional!r}')
     return Source(**{f: entry[f] for f in SOURCE_FIELDS}, where=tuple(cond.items()),
-                  scale=None if scale is None else float(scale))
+                  scale=None if scale is None else float(scale), optional=optional)
 
 
 def _is_number(v) -> bool:
@@ -215,7 +222,10 @@ def read_observations(metrics: list[Metric],
         obs: list[Observation] = []
         for src in m.sources:
             if src.csv not in frames:
-                df = pd.read_csv(resolve(src.csv))
+                path = resolve(src.csv)
+                if src.optional and not path.exists():
+                    continue
+                df = pd.read_csv(path)
                 if src.csv in PREPROCESS:
                     df = PREPROCESS[src.csv](df)
                 frames[src.csv] = df
