@@ -82,7 +82,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "dashboard-files"
       },
-      "description": "暦年齢・体内年齢（タニタの体組成計の推定。計算式は非公開なので参考値、30日平均）・人生の第何週か（生まれた週を第1週）",
+      "description": "暦年齢・人生の第何週か（生まれた週が第1週）・体内年齢（タニタの体組成計の推定、30日平均。計算式は非公開）・余命年齢（安静時心拍と収縮期血圧のハザード比を掛けた余命と同じ余命を、生命表で持つ年齢。Fitbit の VO2max は安静時心拍からの推定で同じ効果を二重に数えるので入れない。年齢とともに効果が弱まることは入れていないので若めに出る。lib/longevity.py の life_age_row）",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -108,7 +108,7 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 9,
+        "w": 12,
         "x": 0,
         "y": 1
       },
@@ -158,7 +158,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "filterExpression": "key == \"age\" || key == \"body_age\" || key == \"life_week\"",
+          "filterExpression": "key == \"age\" || key == \"life_week\" || key == \"body_age\" || key == \"life_age\"",
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -189,14 +189,13 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "dashboard-files"
       },
-      "description": "到達予定日 = 直近の誕生日 + 生命表（令和6年簡易生命表・男）の平均余命。指標で調整した余命は使わない（余命の差は合計しない）。lib/longevity.py の life_week_rows",
+      "description": "平均余命は令和6年簡易生命表（男）の暦年齢の平均余命（年）。到達予定日 = 直近の誕生日 + 平均余命。指標で調整した余命は使わない（余命の差は下の表、合計しない）。lib/longevity.py の life_week_rows",
       "fieldConfig": {
         "defaults": {
           "color": {
             "fixedColor": "text",
             "mode": "fixed"
           },
-          "decimals": 0,
           "noValue": "—"
         },
         "overrides": [
@@ -216,8 +215,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 8,
-        "x": 9,
+        "w": 12,
+        "x": 12,
         "y": 1
       },
       "id": 930,
@@ -266,7 +265,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "filterExpression": "key == \"weeks_left\" || key == \"days_left\"",
+          "filterExpression": "key == \"life_expectancy\" || key == \"reach_year\" || key == \"weeks_left\" || key == \"days_left\"",
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -278,146 +277,13 @@
           }
         }
       ],
-      "title": "残り（生命表の平均余命まで）",
+      "title": "余命（生命表）",
       "transformations": [
         {
           "id": "organize",
           "options": {
             "indexByName": {
               "prev_value": 1,
-              "value": 0
-            }
-          }
-        }
-      ],
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "yesoreyeram-infinity-datasource",
-        "uid": "dashboard-files"
-      },
-      "description": "令和6年簡易生命表（男）の暦年齢の平均余命と、それを今年に足した到達年。平均的な日本人男性の値で、本人の指標は入っていない",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "text",
-            "mode": "fixed"
-          },
-          "noValue": "—"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "平均余命"
-              },
-              {
-                "id": "unit",
-                "value": "年"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "reach_year"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "到達年"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              },
-              {
-                "id": "unit",
-                "value": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 7,
-        "x": 17,
-        "y": 1
-      },
-      "id": 920,
-      "options": {
-        "colorMode": "none",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "reduceOptions": {
-          "calcs": [],
-          "fields": "",
-          "values": true
-        },
-        "text": {
-          "titleSize": 12,
-          "valueSize": 28
-        },
-        "textMode": "value_and_name",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "columns": [
-            {
-              "selector": "key",
-              "text": "key",
-              "type": "string"
-            },
-            {
-              "selector": "value",
-              "text": "value",
-              "type": "number"
-            },
-            {
-              "selector": "reach_year",
-              "text": "reach_year",
-              "type": "number"
-            }
-          ],
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "dashboard-files"
-          },
-          "filterExpression": "key == \"life_expectancy\"",
-          "format": "table",
-          "parser": "backend",
-          "refId": "A",
-          "source": "url",
-          "type": "csv",
-          "url": "http://files/longevity_lifespan.csv",
-          "url_options": {
-            "method": "GET"
-          }
-        }
-      ],
-      "title": "平均余命（生命表）",
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "key": true
-            },
-            "indexByName": {
-              "reach_year": 1,
               "value": 0
             }
           }
@@ -802,7 +668,7 @@
             },
             {
               "selector": "body_age",
-              "text": "体内年齢",
+              "text": "体内年齢（タニタ）",
               "type": "number"
             },
             {
@@ -826,7 +692,7 @@
           }
         }
       ],
-      "title": "体内年齢と暦年齢（歳）",
+      "title": "体内年齢（タニタ）と暦年齢（歳）",
       "type": "timeseries"
     },
     {
