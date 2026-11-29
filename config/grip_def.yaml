@@ -7,7 +7,7 @@
 # 列・型の書き方は daily_evening_def.yaml の冒頭を参照。
 
 # setup-form が書き戻す。空なら未作成
-form_id:
+form_id: 1UonY0PN-hdkzIpR2b-FTcjYx0AD_mcpd6jBhEtHdM7g
 form_title: 握力
 unit: day
 
@@ -18,3 +18,4 @@ questions:
     column: grip_kg
     type: number
     required: true
+    question_id: 08d30cba
