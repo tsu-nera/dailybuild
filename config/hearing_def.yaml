@@ -1,0 +1,20 @@
+# 聴力（Google Form）の定義（Issue #345）
+#
+# フォームは scripts/forms.py setup-form hearing がこの定義から生成する。
+# 記録する値は WHO のアプリ hearWHO のテスト1回のスコア（0〜100、digits-in-noise）。
+# 同じ日に複数回測ったら最後の1件が残る（unit: day の既定）。
+# 回をまたいで比べられるよう、毎回同じイヤホンで、静かな部屋で測る。イヤホンの列は作らない。
+# 列・型の書き方は daily_evening_def.yaml の冒頭を参照。
+
+# setup-form が書き戻す。空なら未作成
+form_id:
+form_title: 聴力（hearWHO）
+unit: day
+
+questions:
+  - key: hearwho_score
+    label: hearWHO スコア
+    short: hearWHO
+    column: hearwho_score
+    type: number
+    required: true

@@ -42,6 +42,7 @@ SPARSE_AFTER = [
     ('blood_pressure', 'data/healthplanet_bp.csv', 'date', '血圧'),
     ('body_composition', 'data/healthplanet_innerscan.csv', 'date', '体組成'),
     ('bowel', 'data/bowel.csv', 'date', '排便'),
+    ('hearing', 'data/hearing.csv', 'date', '聴力'),
 ]
 
 ENTRY = {
@@ -72,7 +73,7 @@ def test_pipeline_rows_are_unchanged_by_registry():
 
 def test_sparse_rows_keep_forms_and_measurements():
     # 手入力の指標は config/measurements.yaml へ移った（#246 で血圧を追加）。
-    # フォーム由来（排便）は今までどおり後ろに並び、間隔を持たない
+    # フォーム由来（排便・聴力 #345）は今までどおり後ろに並び、間隔を持たない
     rows = js.sparse_sources(load_forms(), load_measurements())
     assert [(m.key, m.csv, m.date_column, m.name) for m in rows] == SPARSE_AFTER
     assert rows[-1].expect_every_days is None
