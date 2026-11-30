@@ -6,10 +6,7 @@ import lib.utils.env as env_mod
 from lib.utils.env import MissingEnvError, SecretsDecryptError, get_env, require_env
 
 
-@pytest.fixture(autouse=True)
-def no_real_secrets(tmp_path, monkeypatch):
-    """既定の secrets ファイルを存在しないパスにし、実機の sops を呼ばせない"""
-    monkeypatch.setattr(env_mod, 'SECRETS_FILE', tmp_path / 'no-secrets.env')
+# 既定の secrets ファイルは tests/conftest.py の autouse fixture が存在しないパスに差し替える
 
 
 def test_reads_env_file(tmp_path):
