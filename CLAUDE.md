@@ -174,9 +174,11 @@ ssh vaio 'bash -lc "~/repo/dailybuild/scripts/ops/weekly-routine.sh"'
 
 認証情報（`config/*.json`）の一覧と新マシンでの用意は [docs/setup.md](docs/setup.md)。
 
-**新しい API キー・token は `config/*.json` でなくリポジトリ直下の `.env` に置く**（他プロジェクトと同じ
-python-dotenv 方式。`.env.example` を `cp` して作る）。読み込みは `lib.utils.env` の
-`get_env` / `require_env` に統一し、client ごとに読み込み処理を書かない。キーは `.env.example` が一覧
+**新しい API キー・token は `config/*.json` や `.env` でなく `config/private/secrets.env` に `sops set` で足す**
+（sops + age で値だけ暗号化し、dailybuild-private の pull で iiyama・vaio に届く。宛先は `.sops.yaml`、手順は
+[docs/setup.md](docs/setup.md)）。`.env` はマシン固有の値（`GPSLOGGER_DIR` など）と移行中の値に使う。読み込みは
+`lib.utils.env` の `get_env` / `require_env` に統一し（環境変数 → secrets.env → `.env` の順）、client ごとに
+読み込み処理を書かない。secrets.env があるのに復号できないときは `.env` に落ちず例外になる。キーは `.env.example` が一覧
 （Home Assistant / Toggl / HealthPlanet / Last.fm / Foursquare）。OAuth の token・ブラウザ
 セッション・Google 配布の JSON は機械が書く状態なのでファイルのまま `config/` に置く。
 
@@ -200,8 +202,8 @@ Google 上（Drive・Sheets・Forms・Apps Script）に何かを作る・変え�
 
 **設定はデータと違い、既定は public 側（`config/` 直下）。** private へ回すのは
 `config/private/habits.yaml` のように**設定の中身そのものが非公開**なとき
-（習慣名は本人の生活と信条をそのまま含む）。認証情報は `.env` と `config/*.json` として
-`.gitignore` 済みなので、private へ移す必要はない。
+（習慣名は本人の生活と信条をそのまま含む）。`config/*.json` と `.env` は `.gitignore` 済みなので
+private へ移す必要はない。API キー・token は暗号化して `config/private/secrets.env` に置く（上の Configuration）。
 
 ### セットアップ（新マシン・worktree・vaio）
 
