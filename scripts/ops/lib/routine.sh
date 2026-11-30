@@ -9,10 +9,19 @@
 # abort して非ゼロで止まる（強制 push はしない）。同じ衝突は次回も起きるので、解消は人が行う。
 # それまでの取得はローカルに commit され続け、窓の短いソースも欠測にならない。
 #
+# git の失敗は stderr（systemd の journal）に加えて中身と同じ日次ログにも書く。最初の pull は
+# 中身がログの tee を張る前、最後の pull・push は tee が閉じた後に走るので、ここで書かないと
+# STATE.md の「ログの警告」に上がらず、push が止まっていても気づけない。
+#
 # Usage: routine_entry <label> <中身のスクリプト> [中身への引数...]   # 戻らずに exit する
 routine_entry() {
   local label="$1" fetch="$2"; shift 2
   local private="${DAILYBUILD_PRIVATE:-$HOME/repo/dailybuild-private}"
+  local root log_dir
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+  # 上書きはテストで実リポジトリの logs/ を汚さないためだけにある
+  log_dir="${DAILYBUILD_ROUTINE_LOG_DIR:-$root/logs/$label-routine}"
+  ROUTINE_LOG="$log_dir/$(date +%Y-%m-%d).log"
 
   # 日次と週次・timer と ssh 起動が重なったら、後から来た方を断る（同じ private を書くので lock は1つ）
   exec 9>"$private/.git/dailybuild-routine.lock" || exit 1
@@ -20,12 +29,13 @@ routine_entry() {
     echo "別の実行が進行中のため中止する" >&2
     exit 75
   fi
+  mkdir -p "$log_dir"
 
   # pull に失敗しても取得は止めない。git の問題で取得を止めると、Toggl のように
   # 窓の短いソースが欠測になる。rebase 途中の状態だけは残さない
-  if ! git -C "$private" pull --rebase; then
+  if ! routine_git "$private" pull --rebase; then
     git -C "$private" rebase --abort 2>/dev/null
-    echo "警告: private の pull --rebase に失敗。取得は続け、ローカルに commit する" >&2
+    routine_log "⚠️ private の pull --rebase に失敗（$ROUTINE_GIT_REASON）。取得は続け、ローカルに commit する"
   fi
 
   ROUTINE_OUT="$(mktemp)"
@@ -39,24 +49,53 @@ routine_entry() {
     msg="data: $label routine $(date '+%Y-%m-%d %H:%M')"
     failed="$(sed -n 's/^=== 失敗した取得: \(.*\) ===$/\1/p' "$ROUTINE_OUT" | tail -n 1)"
     [ -n "$failed" ] && msg="$msg (failed: $failed)"
-    if ! git -C "$private" commit -q -m "$msg"; then
-      echo "エラー: private の commit に失敗" >&2
+    if ! routine_git "$private" commit -q -m "$msg"; then
+      routine_log "!!! private の commit に失敗（$ROUTINE_GIT_REASON）"
       exit 1
     fi
   fi
 
   # 差分が無くても、前回の衝突で push できなかった commit が残りうるので毎回 push する
-  if ! git -C "$private" pull --rebase; then
+  if ! routine_git "$private" pull --rebase; then
     git -C "$private" rebase --abort 2>/dev/null
-    echo "エラー: rebase が衝突したため中断した。ローカル commit は残してある（強制 push はしない）" >&2
+    routine_log "!!! private の rebase が衝突したため push せず中断した（$ROUTINE_GIT_REASON）。ローカル commit は残してある（強制 push はしない）"
     exit 1
   fi
-  if ! git -C "$private" push; then
-    echo "エラー: private の push に失敗" >&2
+  if ! routine_git "$private" push; then
+    routine_log "!!! private の push に失敗（$ROUTINE_GIT_REASON）"
     exit 1
   fi
 
   exit "$rc"
+}
+
+# routine_entry の内部用: 行を stderr と日次ログ（$ROUTINE_LOG）の両方へ書く。
+# 警告の行頭は journal_skeleton.py の collect_last_run が拾う ⚠️ / !!! にそろえる。
+routine_log() {
+  printf '%s\n' "$@" >&2
+  printf '%s\n' "$@" >>"$ROUTINE_LOG"
+}
+
+# routine_entry の内部用: git -C <dir> を走らせる。出力は今までどおり stderr に出し、
+# 失敗したときだけ日次ログにも字下げして残す（untracked・CONFLICT など原因の行を失わないため）。
+# 失敗理由の1行を ROUTINE_GIT_REASON に入れる（警告の行に添えて STATE.md でも原因が見えるように）。
+#
+# Usage: routine_git <dir> <git の引数...>
+routine_git() {
+  local dir="$1"; shift
+  local out rc
+  out="$(git -C "$dir" "$@" 2>&1)"
+  rc=$?
+  [ -n "$out" ] && printf '%s\n' "$out" >&2
+  ROUTINE_GIT_REASON=""
+  [ "$rc" -eq 0 ] && return 0
+  {
+    echo "git $* が失敗 (exit $rc):"
+    [ -n "$out" ] && printf '%s\n' "$out" | sed 's/^/    /'
+  } >>"$ROUTINE_LOG"
+  ROUTINE_GIT_REASON="$(printf '%s\n' "$out" | grep -m1 -E '^(CONFLICT|error|fatal)')"
+  [ -n "$ROUTINE_GIT_REASON" ] || ROUTINE_GIT_REASON="git $1 exit $rc"
+  return "$rc"
 }
 
 # 中身の前処理: リポジトリ直下へ cd し、private のマウントを検査し、以後の出力を

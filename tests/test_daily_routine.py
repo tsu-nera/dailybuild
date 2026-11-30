@@ -48,12 +48,25 @@ def run(private, tmp_path, marker, body, script=SCRIPT, fetch_var='DAILYBUILD_FE
     stub = tmp_path / 'stub.sh'
     stub.write_text(f'#!/bin/bash\ntouch {marker}\ncd {private}\n{body}\n')
     stub.chmod(0o755)
-    e = {**os.environ, 'DAILYBUILD_PRIVATE': str(private), fetch_var: str(stub)}
+    e = {**os.environ, 'DAILYBUILD_PRIVATE': str(private), fetch_var: str(stub),
+         'DAILYBUILD_ROUTINE_LOG_DIR': str(tmp_path / 'logs')}
     return subprocess.run(['bash', str(script)], env=e, capture_output=True, text=True)
 
 
 def run_weekly(private, tmp_path, marker, body):
     return run(private, tmp_path, marker, body, script=WEEKLY, fetch_var='DAILYBUILD_WEEKLY_FETCH')
+
+
+def routine_log(tmp_path):
+    """その回の日次ログ。routine_entry が git の失敗を書く先"""
+    logs = sorted((tmp_path / 'logs').glob('*.log'))
+    assert len(logs) == 1
+    return logs[0].read_text()
+
+
+def warning_lines(text):
+    # journal_skeleton.collect_last_run が STATE.md の「ログの警告」に拾う行と同じ条件
+    return [line for line in text.splitlines() if line.lstrip().startswith(('⚠', '!'))]
 
 
 def test_routine失敗でもcommitとpushを行い終了コードを保つ(env):
@@ -136,3 +149,46 @@ def test_weeklyは日次とlockを共有する(env):
         r = run_weekly(private, tmp, marker, 'echo x > data.csv')
     assert r.returncode == 75
     assert not marker.exists()
+
+
+def test_最初のpullの失敗を日次ログに警告として残す(env):
+    # 2026-11-30 の vaio: git 管理外の data/grip.csv が最初の pull を止め、
+    # push 前の rebase も add/add で衝突した。どちらも journal にしか出ていなかった
+    remote, private, marker, tmp = env
+    other = clone(remote, tmp / 'other')
+    (other / 'grip.csv').write_text('theirs\n')
+    git(other, 'add', 'grip.csv')
+    git(other, 'commit', '-q', '-m', 'grip')
+    git(other, 'push', '-q', 'origin', 'HEAD:main')
+    (private / 'grip.csv').write_text('mine\n')
+    r = run(private, tmp, marker, 'true')
+    assert r.returncode != 0
+    assert marker.exists()  # pull に失敗しても取得は続ける
+    text = routine_log(tmp)
+    warnings = warning_lines(text)
+    assert any(w.startswith('⚠️') and 'pull --rebase' in w for w in warnings)
+    assert 'untracked working tree files would be overwritten' in text
+    assert 'grip.csv' in text
+    assert any(w.startswith('!!!') and 'rebase' in w for w in warnings)
+    assert 'CONFLICT (add/add)' in text
+
+
+def test_最後のrebase衝突を日次ログに残す(env):
+    remote, private, marker, tmp = env
+    other = clone(remote, tmp / 'other')
+    (other / 'data.csv').write_text('theirs\n')
+    git(other, 'commit', '-q', '-am', 'other')
+    r = run(private, tmp, marker,
+            f'echo mine > data.csv\ngit -C {other} push -q origin HEAD:main')
+    assert r.returncode != 0
+    text = routine_log(tmp)
+    assert any(w.startswith('!!!') and 'CONFLICT' in w for w in warning_lines(text))
+    assert 'CONFLICT (content)' in text
+
+
+def test_gitが成功した回は日次ログに警告を書かない(env):
+    remote, private, marker, tmp = env
+    r = run(private, tmp, marker, 'echo fetched > data.csv')
+    assert r.returncode == 0
+    logs = list((tmp / 'logs').glob('*.log'))
+    assert all(warning_lines(p.read_text()) == [] for p in logs)
