@@ -14,7 +14,8 @@ git clone git@github.com:tsu-nera/dailybuild-private.git ~/repo/dailybuild-priva
 git clone git@github.com:tsu-nera/dailybuild.git ~/repo/dailybuild
 git clone git@github.com:tsu-nera/dailybuild-private.git ~/repo/dailybuild-private
 cd ~/repo/dailybuild && uv sync && ./scripts/setup_private_links.sh
-# .env と config/*.json（OAuth token・セッション）を iiyama からコピー（gitignore 済みなので clone では来ない）
+# API キー・token は config/private/secrets.env（sops で暗号化）が dailybuild-private から来るのでコピー不要。下の「秘密の値（sops + age）」で鍵を足す
+# config/*.json（OAuth token・セッション）とマシン固有の .env（GPSLOGGER_DIR など）は iiyama からコピー（gitignore 済みなので clone では来ない）
 uv run playwright install chromium
 uv run scripts/mf.py fetch --login      # GUI セッション（VNC 可）で一度だけ（TEPCO は取得停止中なので不要）
 # config/lastfm_session.json も iiyama で `lastfm.py fetch --login` して作り、vaio へコピーする
@@ -26,6 +27,35 @@ systemctl --user enable --now dailybuild-routine.timer
 systemctl --user link ~/repo/dailybuild/scripts/ops/systemd/dailybuild-gpslogger-check.{service,timer}
 systemctl --user enable --now dailybuild-gpslogger-check.timer
 ```
+
+## 秘密の値（sops + age）
+
+API キー・token の正本は `config/private/secrets.env`（実体は `dailybuild-private/config/secrets.env`）。
+sops でキー名は平文のまま値だけを age で暗号化し、`.sops.yaml` の宛先（iiyama・vaio の公開鍵）の
+どちらの秘密鍵でも復号できる。`lib.utils.env` は 環境変数 → secrets.env → `.env` の順に探し、
+secrets.env があるのに復号できない（sops が無い・秘密鍵が無い・宛先に入っていない）ときは `.env` に落ちず例外にする。
+
+新マシンで:
+
+```bash
+sudo pacman -S sops age
+mkdir -p ~/.config/sops/age
+age-keygen -o ~/.config/sops/age/keys.txt   # 出力の public key（age1...）を控える
+```
+
+1. 公開鍵を `.sops.yaml` の `age:` にカンマ区切りで足し、dailybuild に commit する
+2. すでに復号できるマシン（iiyama）で `sops updatekeys config/private/secrets.env` を流し、dailybuild-private に commit・push する
+3. 秘密鍵（`keys.txt` の中身）を Google パスワードマネージャに控える。失くすとそのマシンでは復号できない
+
+値の追加・変更（dailybuild-private に commit・push すれば、vaio は次の日次取得の pull で受け取る）:
+
+```bash
+sops set config/private/secrets.env '["TODOIST_API_TOKEN"]' '"..."'
+sops config/private/secrets.env   # エディタで開いて直す
+```
+
+初回（`.env` から移すとき）は平文で `config/private/secrets.env` を書き、`sops -e -i config/private/secrets.env` で
+暗号化してから commit する。平文のまま commit しない。
 
 ## 認証情報（`config/`）
 

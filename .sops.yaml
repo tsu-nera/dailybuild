@@ -1,0 +1,9 @@
+# sops の暗号化ルール（#347）。API キー・token の正本 config/private/secrets.env
+# （実体は dailybuild-private/config/secrets.env）を iiyama・vaio の age 公開鍵宛てに暗号化する。
+# 公開鍵は公開してよい値。秘密鍵は各機の ~/.config/sops/age/keys.txt（手順は docs/setup.md）
+#
+# 宛先を足したら: sops updatekeys config/private/secrets.env
+creation_rules:
+  - path_regex: (^|/)config/(private/)?secrets\.env$
+    # カンマ区切りで iiyama, vaio の age 公開鍵（age1...）。未設定の間は空（docs/setup.md の手順で埋める）
+    age: ""
