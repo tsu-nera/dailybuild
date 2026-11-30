@@ -5,5 +5,5 @@
 # 宛先を足したら: sops updatekeys config/private/secrets.env
 creation_rules:
   - path_regex: (^|/)config/(private/)?secrets\.env$
-    # カンマ区切りで iiyama, vaio の age 公開鍵（age1...）。未設定の間は空（docs/setup.md の手順で埋める）
-    age: ""
+    # カンマ区切りで iiyama, vaio の age 公開鍵
+    age: age1nufaa3hxqeuf533wuvu3q4hh8cckre8hqfmjd47awdl9p6a9jgpsfddstx,age1kkhj37zst6hf87akfp0wh24mkndwfejmjy882pvrtxxgclld3cdq80z53l
