@@ -209,10 +209,13 @@ def test_repository_registry_has_sections_4_to_9():
                 'teeth_present', 'teeth_sound', 'dmft', 'pd_max_code'):
         assert items[key].sources, key
     for key in ('lymph_pct', 'rdw', 'ferritin', 'alp', 'cystatin_c', 'urinalysis',
-                'reaction_time', 'cognitive_test', 'hearing', 'skin',
+                'reaction_time', 'cognitive_test', 'skin',
                 'tsh', 'ft4', 'testosterone', 'vitamin_d', 'igf1'):
         assert items[key].sources == (), key
     assert {m.section for m in items.values()} == set(range(10))
+    # 聴力は最初の回答で CSV ができるまで無くてよい（optional、#345）
+    assert [(s.csv, s.column, s.kind, s.optional) for s in items['hearing'].sources] == [
+        ('data/hearing.csv', 'hearwho_score', 'point', True)]
     [_, donation] = items['wbc'].sources
     assert donation.scale == 100.0  # 献血は 百/μL
 

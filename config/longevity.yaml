@@ -203,7 +203,9 @@ metrics:
   - {key: pd_max_code, name: '歯周ポケットの最大コード', section: 8, unit: '', sources: [
       {csv: data/dental_checkup.csv, column: 'value', date_column: date, kind: point, where: {item: 'PD最大コード'}},
     ]}
-  - {key: hearing, name: '聴力', section: 8, unit: '', sources: []}
+  - {key: hearing, name: '聴力', section: 8, unit: '', sources: [
+      {csv: data/hearing.csv, column: 'hearwho_score', date_column: date, kind: point, optional: true},
+    ]}
   - {key: skin, name: '皮膚', section: 8, unit: '', sources: []}
   - {key: tsh, name: 'TSH', section: 9, unit: 'μIU/mL', sources: []}
   - {key: ft4, name: 'FT4', section: 9, unit: 'ng/dL', sources: []}
