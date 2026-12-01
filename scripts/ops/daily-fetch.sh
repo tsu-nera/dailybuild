@@ -82,8 +82,6 @@ step "Todoist"       uv run python scripts/todoist.py fetch --update
 step "MoneyForward"  uv run python scripts/mf.py fetch --refresh
 # Google Calendar（primary）の読み取り専用の写し。骨組みと events.jsonl が予定を読むので、それらより前
 step "Google Calendar" uv run python scripts/gcalendar.py fetch --days "$DAYS"
-# Last.fm の scrobble（スマホの Pano Scrobbler が YouTube の再生を送る）。遅れて届く分のため CSV の最新から14日遡って取り直す
-step "Last.fm"       uv run python scripts/lastfm.py fetch
 # Swarm のチェックイン（#92）。手元の最新から7日遡って取り直す。通常1〜2リクエスト
 step "Swarm"         uv run python scripts/swarm.py fetch
 # 持ち物の正本は Homebox（vaio の docker）。items.csv はその写しで、ここで全上書きする
