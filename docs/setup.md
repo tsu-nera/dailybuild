@@ -57,6 +57,10 @@ sops config/private/secrets.env   # エディタで開いて直す
 初回（`.env` から移すとき）は平文で `config/private/secrets.env` を書き、`sops -e -i config/private/secrets.env` で
 暗号化してから commit する。平文のまま commit しない。
 
+見た目は `.env` と同じ `KEY=value` なので、`.env` 用の置換スクリプトや sed で値を書き換えがち。そうすると 1 行でも
+復号が通らなくなり、日次取得がまとめて止まる（2026-12-03 に起きた）。dailybuild-private の pre-commit hook
+（`.githooks/`、`setup_private_links.sh` が有効化する）が平文の値を含む commit を拒否する。
+
 ## 認証情報（`config/`）
 
 認証情報は`config/`ディレクトリにJSONファイルとして配置:

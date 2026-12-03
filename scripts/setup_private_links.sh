@@ -31,4 +31,6 @@ echo "非公開データの symlink を作成:"
 link data
 link reports
 link config/private config
+# secrets.env に平文の値を commit させない hook（dailybuild-private/.githooks/pre-commit）
+git -C "$PRIVATE" config core.hooksPath .githooks
 echo "完了"
