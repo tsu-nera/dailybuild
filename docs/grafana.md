@@ -39,7 +39,7 @@ Toggl Focus の習慣（クライアント `良い習慣` / `悪い習慣` の�
 | `consumable-detail` | home | 消耗品の詳細 | 1品目の次に買う頃などの数字・1単位あたりの値段（店ごと）・購入履歴・台帳の欄。`?var-item=<key>` で開く（品目を指定しないと最初の品目） | 20年 |
 | `mind` | health | 心 | HRV / RHR（ベースライン ±1SD の帯）・呼吸数・SpO2・歩数・朝の主観4指標 | 30日 |
 
-`body` `sleep` `mind` `meditation` は時系列で、期間は右上の時間範囲で変える（`daily.csv` は直近365日、`metrics_daily.csv` は全期間）。
+`body` `sleep` `mind` `meditation` は時系列で、期間は右上の時間範囲で変える（`daily.csv` は睡眠・体組成の最初の日から、`metrics_daily.csv` は全期間）。
 日付だけの CSV を UTC 0時として読むので、`longevity` も含め timezone は `utc`（`browser` にすると日付が9時間ずれて見える）。
 期間の終わりは `now+1d` にする。`now` だと当日の行（UTC 0時＝JST 09:00）が JST 09:00 まで範囲の外になり、朝の取得分が見えない。
 
@@ -73,7 +73,7 @@ nginx が配るのは次の CSV（`http://files/<name>.csv`）。設定は `scri
 | `longevity_now` | `dashboard.py` | `longevity` の区画0のカードと「指標の今と1年前」の表。先頭に section 0 の行（暦年齢 `age`・人生の第何週か `life_week`・平均余命 `life_expectancy`・到達年 `reach_year`・残り週 `weeks_left`・残り日数 `days_left`・経過割合 `life_progress`。到達予定日は直近の誕生日＋生命表の平均余命で、指標で調整した余命は使わない）、続けて台帳で `card: true` の指標1行ずつ、最後に余命年齢 `life_age`（hazard の `combine` が true の指標の HR を掛け合わせた余命と同じ余命を生命表で持つ年齢。`label` に使った指標名。VO2max は安静時心拍と二重に数えるので `combine: false`）。daily は最後の観測日までの30日平均と、同じ窓を365日前へずらした平均（取得が止まった指標も最後の状態を日付つきで出す）。point は最新と前回の検査値 |
 | `longevity_lifespan` | `dashboard.py` | `longevity` の余命。1行目は生命表（`config/life_table.csv`、令和6年簡易生命表・男）の暦年齢の平均余命と到達する暦年（`reach_year`）。続けて台帳で `hazard` を持つ指標（`vo2max` `rhr` `bp_systolic`）1行ずつ。`life_diff` は `e(age; HR) − e(age; 1)`、`HR = hr ** ((clamp(値) − ref) / per)`、値は `longevity_now` と同じ定義。**合計行は無い**（指標どうしが相関し、HR を掛けると同じ効果を重ねて数える）。値の無い指標は value / hr / life_diff が空セル。HR は暦年齢以降ずっと一定として扱うので差は大きめに出る。`ref` が仮のものがある（`cite` に明記） |
 | `time_daily` | `dashboard.py` | `time` の画面。1行1日1プロジェクトの時間。日をまたぐエントリ（睡眠）は JST の 0時で切ってそれぞれの日に載せる。`date_ms`（日付の UTC 0時）を `${__from}` / `${__to}` と比べて絞り、プロジェクトごとの合計は Grafana の groupBy（sum）。プロジェクト名はデータから出すので、どこにも名前を書かない |
-| `daily` | `dashboard.py` | `body` / `sleep` / `mind` の画面。`metrics_daily.csv` に無い計算（FFMI・ステージ・負債・ベースライン帯・運動・タンパク質）を直近365日ぶん |
+| `daily` | `dashboard.py` | `body` / `sleep` / `mind` の画面。`metrics_daily.csv` に無い計算（FFMI・ステージ・負債・ベースライン帯・運動・タンパク質）を睡眠（2015-04〜）・体組成（2020-01〜）の早い方の最初の日から |
 | `metrics_daily` | `journal_skeleton.py` | 日次の全指標（列は [derived-data.md](derived-data.md)）。対話で足すパネルの材料 |
 
 `reports/` の他のファイル（journal の md など）は mount はされるが配らない（nginx の `alias` で1本だけ出す）。

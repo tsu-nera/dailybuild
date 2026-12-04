@@ -9,7 +9,7 @@ Artifact へは agent が添付ファイルとして上げ直す（スクリプ�
 
 同じ数値を Grafana 用の CSV 7本（nights / weeks / sets / status / current / sets_now /
 freshness）としても reports/dashboard/ へ全上書きで書く（docs/grafana.md）。欠測は空セル。
-加えて body / sleep / mind 画面用の daily.csv（直近 DAILY_DAYS 日、1日1行）と、
+加えて body / sleep / mind 画面用の daily.csv（睡眠・体組成の最初の日から今日まで、1日1行）と、
 消耗品画面用の consumables.csv / consumable_purchases.csv（lib/consumables.py）、
 お金の画面用の assets.csv / assets_now.csv / goods.csv（lib/assets.py）と balances_daily.csv / balances_now.csv（lib/balances.py）、
 瞑想の画面用の meditation_{daily,weeks,now,muse,eval}.csv（lib/meditation.py。muse・eval は satoru の session_log）、
@@ -77,9 +77,6 @@ PURCHASE_CSVS = {'amazon': project_root / 'data/purchases/amazon.csv',
                  'myprotein': project_root / 'data/purchases/myprotein.csv',
                  'rakuten': project_root / 'data/purchases/rakuten.csv',
                  'store': project_root / 'data/purchases/store.csv'}
-
-# daily.csv の期間。推移は Grafana の時間範囲で絞るので、表は長めに持つ
-DAILY_DAYS = 365
 
 # Hevy の日時はタイムゾーンを持たない端末の時刻（日本で記録している）
 JST = "Asia/Tokyo"
@@ -238,6 +235,13 @@ def _num(df: pd.DataFrame, day: dt.date, col: str, digits: int = 1) -> float | N
 def _sport_by_day(sessions, calc) -> dict:
     stats = calc(sessions) if sessions is not None else None
     return {pd.Timestamp(r['date']).date(): r for r in (stats or {}).get('daily', [])}
+
+
+def daily_start(today: dt.date, *paths: Path) -> dt.date:
+    """daily.csv の最初の日（各 CSV の1列目の日付の最小）。推移は Grafana の時間範囲で絞るので、表は全期間を持つ"""
+    firsts = [pd.to_datetime(pd.read_csv(p, usecols=[0]).iloc[:, 0]).min().date()
+              for p in paths if p.exists()]
+    return min(firsts, default=today)
 
 
 def build_daily(lo: dt.date, hi: dt.date, *, sleep_csv: Path = SLEEP_CSV,
@@ -464,7 +468,7 @@ def goal_tables(today: dt.date, weeks: int) -> dict[str, list[dict]]:
 # 画面ごとの表のまとまり。新しい画面はここに1グループ足す（サブコマンドを増やさない）
 GROUPS = {
     'goals': lambda today, weeks: goal_tables(today, weeks),
-    'daily': lambda today, weeks: {'daily': build_daily(today - dt.timedelta(days=DAILY_DAYS - 1), today)},
+    'daily': lambda today, weeks: {'daily': build_daily(daily_start(today, SLEEP_CSV, INNERSCAN_CSV), today)},
     'consumables': lambda today, weeks: consumable_tables(today),
     'assets': lambda today, weeks: asset_tables(),
     'balances': lambda today, weeks: balance_tables(today),
