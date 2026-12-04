@@ -179,7 +179,7 @@ ssh vaio 'bash -lc "~/repo/dailybuild/scripts/ops/weekly-routine.sh"'
 [docs/setup.md](docs/setup.md)）。`.env` はマシン固有の値（`GPSLOGGER_DIR` など）と移行中の値に使う。読み込みは
 `lib.utils.env` の `get_env` / `require_env` に統一し（環境変数 → secrets.env → `.env` の順）、client ごとに
 読み込み処理を書かない。secrets.env があるのに復号できないときは `.env` に落ちず例外になる。キーは `.env.example` が一覧
-（Home Assistant / Toggl / HealthPlanet / Last.fm / Foursquare）。OAuth の token・ブラウザ
+（Home Assistant / Toggl / HealthPlanet / ListenBrainz / Foursquare）。OAuth の token・ブラウザ
 セッション・Google 配布の JSON は機械が書く状態なのでファイルのまま `config/` に置く。
 
 Google 上（Drive・Sheets・Forms・Apps Script）に何かを作る・変えるときは先に [docs/google.md](docs/google.md)

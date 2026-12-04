@@ -1,0 +1,42 @@
+{
+  "payload": {
+    "count": 2,
+    "latest_listen_ts": 1764900000,
+    "user_id": "example",
+    "listens": [
+      {
+        "inserted_at": 1764900005,
+        "listened_at": 1764900000,
+        "recording_msid": "b1b1b1b1-0000-0000-0000-000000000002",
+        "user_name": "example",
+        "track_metadata": {
+          "artist_name": "Artist B",
+          "track_name": "Video Title",
+          "release_name": null,
+          "additional_info": {
+            "media_player": "YouTube",
+            "submission_client": "Pano Scrobbler"
+          }
+        }
+      },
+      {
+        "inserted_at": 1764899705,
+        "listened_at": 1764899700,
+        "recording_msid": "a1a1a1a1-0000-0000-0000-000000000001",
+        "user_name": "example",
+        "track_metadata": {
+          "artist_name": "Artist A",
+          "track_name": "Song A",
+          "release_name": "Album A",
+          "additional_info": {
+            "artist_mbids": ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"],
+            "recording_mbid": "33333333-3333-3333-3333-333333333333",
+            "release_mbid": "44444444-4444-4444-4444-444444444444",
+            "origin_url": "https://www.youtube.com/watch?v=xxxxxxxxxxx",
+            "submission_client": "Pano Scrobbler"
+          }
+        }
+      }
+    ]
+  }
+}
