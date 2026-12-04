@@ -18,7 +18,6 @@ cd ~/repo/dailybuild && uv sync && ./scripts/setup_private_links.sh
 # config/*.json（OAuth token・セッション）とマシン固有の .env（GPSLOGGER_DIR など）は iiyama からコピー（gitignore 済みなので clone では来ない）
 uv run playwright install chromium
 uv run scripts/mf.py fetch --login      # GUI セッション（VNC 可）で一度だけ（TEPCO は取得停止中なので不要）
-# config/lastfm_session.json も iiyama で `lastfm.py fetch --login` して作り、vaio へコピーする
 # config/googlehealth_location_token.json も iiyama で `exercise_route.py login` して作り、vaio へコピーする（無いと日次の運動の軌跡ステップが失敗する）
 # config/gcalendar_token.json は iiyama で `gcalendar.py fetch --login` して作り、vaio へコピーする（無いと日次の Google Calendar ステップが失敗する）
 loginctl enable-linger tsu-nera
@@ -68,7 +67,6 @@ sops config/private/secrets.env   # エディタで開いて直す
 - `tepco_state.json` - くらしTEPCO web のブラウザセッション（`tepco.py fetch --login` が生成）
 - `gcloud_creds.json` - Google サービスアカウント（手動記録のGoogle Sheets取得用）
 - `gcalendar_token.json` - Google Calendar（readonly）のトークン（`gcalendar.py fetch --login` が生成。`gforms_token.json` とスコープを分けてある）
-- `lastfm_session.json` - Last.fm の認証セッション（`lastfm.py fetch --login` が生成。再生履歴を非公開にしているので API key だけでは読めない）
 - `swarm_token.json` - Foursquare（Swarm）の access token（`swarm.py fetch --login` が生成。期限なし。Client ID / Secret は `.env`）
 - `gmail_token.json` - Gmail（readonly）のトークン（`purchases.py fetch --login` が生成。gtd の modify トークンとは別）
 - `googlehealth_location_token.json` - 運動の GPS 軌跡（TCX）用の Google Health トークン（`exercise_route.py login` が生成。location スコープを日次取得の `googlehealth_token.json` に混ぜないため別ファイル）

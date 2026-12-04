@@ -1,13 +1,13 @@
 """
-Last.fm scrobble CSV の読み書き
+scrobble CSV の読み書き（取得元は ListenBrainz）
 
-data/lastfm/scrobbles.csv（dailybuild-private への symlink）に1行=1 scrobble で積む。
+data/lastfm/scrobbles.csv（dailybuild-private への symlink）に1行=1 listen で積む。
+2013〜2026-12-01 は Last.fm 由来の行で、Last.fm API の読み出しが Pro 必須になってからは
+ListenBrainz の listens を同じ列・同じ表で続ける（ディレクトリ名は当時のまま）。
 マージのキーは (uts, artist, track)。
 
-取り直しは置換でなく upsert にする。Last.fm 側で scrobble を消しても、API に無いことは
+取り直しは置換でなく upsert にする。ListenBrainz 側で listen を消しても、API に無いことは
 CSV から消す根拠にしない（消したい行は手で消す）。
-
-再生中の曲（@attr.nowplaying）は date を持たず、まだ scrobble として確定していないので入れない。
 """
 
 import datetime as dt
@@ -20,8 +20,6 @@ from lib.utils.private_data import ensure_dir, require_private_path
 
 BASE_DIR = Path(__file__).resolve().parents[3]
 CSV_FILE = require_private_path(BASE_DIR / 'data' / 'lastfm' / 'scrobbles.csv')
-# 機械が書く認証状態なので .env でなくファイル（gitignore 済みの config/*.json）
-SESSION_FILE = BASE_DIR / 'config' / 'lastfm_session.json'
 
 TIMEZONE = 'Asia/Tokyo'
 
@@ -35,34 +33,28 @@ KEY_COLUMNS = ['uts', 'artist', 'track']
 READ_CSV_KWARGS = {'dtype': str, 'keep_default_na': False}
 
 
-def _text(value) -> str:
-    if isinstance(value, dict):
-        return str(value.get('#text') or '')
+def _str(value) -> str:
     return '' if value is None else str(value)
 
 
-def _mbid(value) -> str:
-    return str(value.get('mbid') or '') if isinstance(value, dict) else ''
-
-
-def build_dataframe(tracks: list[dict]) -> pd.DataFrame:
-    """user.getRecentTracks の track を CSV 用 DataFrame（全列 str）にする。再生中の曲は落とす"""
+def build_dataframe(listens: list[dict]) -> pd.DataFrame:
+    """API の listens を CSV 用 DataFrame（全列 str）にする。mbid・origin_url が無ければ空文字"""
     rows = []
-    for t in tracks:
-        if (t.get('@attr') or {}).get('nowplaying') == 'true' or not t.get('date'):
-            continue
-        uts = str(t['date']['uts'])
+    for listen in listens:
+        meta = listen.get('track_metadata') or {}
+        info = meta.get('additional_info') or {}
+        uts = str(int(listen['listened_at']))
         played_at = dt.datetime.fromtimestamp(int(uts), dt.timezone.utc)
         rows.append({
             'played_at': pd.Timestamp(played_at).tz_convert(TIMEZONE).isoformat(),
             'uts': uts,
-            'artist': _text(t.get('artist')),
-            'track': _text(t.get('name')),
-            'album': _text(t.get('album')),
-            'artist_mbid': _mbid(t.get('artist')),
-            'track_mbid': str(t.get('mbid') or ''),
-            'album_mbid': _mbid(t.get('album')),
-            'url': str(t.get('url') or ''),
+            'artist': _str(meta.get('artist_name')),
+            'track': _str(meta.get('track_name')),
+            'album': _str(meta.get('release_name')),
+            'artist_mbid': _str((info.get('artist_mbids') or [None])[0]),
+            'track_mbid': _str(info.get('recording_mbid')),
+            'album_mbid': _str(info.get('release_mbid')),
+            'url': _str(info.get('origin_url')),
         })
     return pd.DataFrame(rows, columns=CSV_COLUMNS, dtype=str)
 
@@ -72,7 +64,7 @@ def load_scrobbles(csv_path: Path | None = None) -> pd.DataFrame:
 
 
 def last_uts(csv_path: Path | None = None) -> int | None:
-    """CSV の最新 scrobble の uts。CSV が無い・空なら None"""
+    """CSV の最新行の uts。CSV が無い・空なら None"""
     csv_path = csv_path or CSV_FILE
     if not csv_path.exists():
         return None
