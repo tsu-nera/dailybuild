@@ -38,7 +38,7 @@ def build_tables(today: dt.date, weeks: int, *, pipeline: list[dict], sleep_csv:
                  steps_csv: Path = STEPS_CSV, workouts_csv: Path = WORKOUTS_CSV) -> dict[str, list[dict]]:
     """表の名前 → 行のリスト。読み込み先を引数で受けるので、ガードは呼び出し側（CLI）に置く
 
-    pipeline は STATE.md と同じ取得元ごとの鮮度（journal_skeleton.collect_pipeline の結果）"""
+    pipeline は STATE.md と同じ取得元ごとの鮮度（lib/journal/pipeline.collect_pipeline の結果）"""
     monday = today - dt.timedelta(days=today.weekday())
     lo = monday - dt.timedelta(weeks=weeks - 1)
     bed_target, rise_target = get_target('bed_time'), get_target('rise_time')

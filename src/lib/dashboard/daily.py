@@ -61,7 +61,7 @@ def _private(rel: str) -> Path:
 
 
 def daily_table(today: dt.date, collect_detail) -> list[dict]:
-    """collect_detail は journal_skeleton.collect_daily_detail（STATE.md と同じベースライン）"""
+    """collect_detail は lib/journal/state.collect_daily_detail（STATE.md と同じベースライン）"""
     comp = body_composition.read_body_composition(_private)
     lo = daily_start(today, comp, SLEEP_CSV)
     return build_daily(lo, today, comp=comp, detail=collect_detail(today, days=(today - lo).days + 1))
