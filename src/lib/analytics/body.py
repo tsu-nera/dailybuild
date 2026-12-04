@@ -124,7 +124,7 @@ def prepare_body_df(df, height_cm=DEFAULT_HEIGHT_CM):
     Parameters
     ----------
     df : DataFrame
-        healthplanet_innerscan.csvを読み込んだDataFrame
+        weight・body_fat_mass 列を持つ DataFrame（lib.analytics.body_composition が HealthPlanet の行に使う）
     height_cm : float
         身長 (cm)
 

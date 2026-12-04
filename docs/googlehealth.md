@@ -184,7 +184,8 @@ uv run python scripts/fetch_googlehealth.py --endpoint activity \
   `data/healthplanet_innerscan.csv` とも統合しない。bmi が返らない
   （Google は身長を持たない）のと、logId 空間が別物（Fitbit は epoch-ms、
   Google は19桁の dataPoint ID）のため、統合すると同じ列に別空間の ID が
-  混在する
+  混在する。CSV は分けたまま、読むときに体重だけ `lib/analytics/body_composition.py` が
+  HealthPlanet → Google Health の優先順でつなぐ（`body_fat.csv` はつながない）
 - 2025 以降の dataSource は HealthPlanet アプリ（`jp.healthplanet.healthplanetapp`）
   が Health Connect に書いたもので、Fitbit 由来ではない。HealthPlanet 非公式API
   が落ちたときの予備経路になる

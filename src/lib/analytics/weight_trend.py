@@ -28,7 +28,7 @@ def calc_weight_trend(df_weight, end_date=None,
     Parameters
     ----------
     df_weight : DataFrame
-        date, weight 列を持つデータフレーム（healthplanet_innerscan.csv 由来）。
+        date, weight 列を持つデータフレーム（lib.analytics.body_composition 由来）。
         測定は毎日ではなく週0〜5点とばらつく前提
     end_date : str or Timestamp, optional
         基準日（省略時は df_weight の最終測定日）

@@ -15,6 +15,7 @@ source の任意項目:
 適用の順は where → 数値化 → scale → point の同日重複の除去。where より先に重複を落とすと、
 同じ日の右目と左目が1行に潰れる。
 csv が ~/ で始まるときはリポジトリ外のファイル（resolve 側で扱う）。
+csv が LOADERS のキー（body_composition）のときは CSV でなく lib の窓口が組み立てた表を読む。
 
 指標の任意項目 hazard（ref / per / hr / cite、任意で clamp）は余命の差の計算用（build_lifespan）。
 生命表は config/life_table.csv（age,qx。先頭の # 行は出典のコメント）。
@@ -28,7 +29,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from lib.analytics.body import prepare_body_df
+from lib.analytics.body_composition import read_body_composition
 from lib.forms_registry import RegistryError
 from lib.meditation import ARTIFACT_MAX_PCT
 
@@ -62,10 +63,15 @@ def _drop_artifact_sessions(df: pd.DataFrame) -> pd.DataFrame:
     return df[pct < ARTIFACT_MAX_PCT]
 
 
-# CSV ごとの前処理。台帳の column に計算列（innerscan の ffmi）を書けるようにする
+# CSV ごとの前処理
 PREPROCESS: dict[str, Callable[[pd.DataFrame], pd.DataFrame]] = {
-    'data/healthplanet_innerscan.csv': prepare_body_df,
     SATORU_SESSION_LOG: _drop_artifact_sessions,
+}
+
+# 台帳の csv に書ける、CSV でない表。値は resolve を受け取って DataFrame を返す。
+# 体組成は経路のつなぎ方（体重は全期間・体脂肪率などは HealthPlanet だけ）と ffmi などの計算列を窓口が持つ
+LOADERS: dict[str, Callable[[Callable[[str], Path]], pd.DataFrame]] = {
+    'body_composition': read_body_composition,
 }
 
 
@@ -221,7 +227,10 @@ def read_observations(metrics: list[Metric],
     for m in metrics:
         obs: list[Observation] = []
         for src in m.sources:
-            if src.csv not in frames:
+            if src.csv in LOADERS:
+                if src.csv not in frames:
+                    frames[src.csv] = LOADERS[src.csv](resolve)
+            elif src.csv not in frames:
                 path = resolve(src.csv)
                 if src.optional and not path.exists():
                     continue
