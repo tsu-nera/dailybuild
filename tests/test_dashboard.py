@@ -1,5 +1,5 @@
 """
-dashboard.py のテスト
+dashboard.py（lib/dashboard/）のテスト
 
 画面と画面用 CSV（reports/dashboard/）の計算はテストしない（CLAUDE.md「テスト方針」）。
 ここに残すのは、STATE.md と共有する鮮度の許容日数、symlink 未マウント時の書き込み、
@@ -16,8 +16,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
 sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
-import dashboard
 import journal_skeleton as js
+from lib.dashboard import goals
+from lib.dashboard.columns import COLUMNS, write_csvs
 from lib.utils import private_data
 
 
@@ -31,7 +32,7 @@ def test_未マウントの_reports_へは書かずに落ちる(tmp_path, monkey
     monkeypatch.setattr(private_data, 'REPO_ROOT', repo)
     target = repo / 'reports' / 'dashboard'
     with pytest.raises(FileNotFoundError):
-        dashboard.write_csvs({'status': []}, target)
+        write_csvs({'status': []}, target)
     assert not target.exists()
 
 
@@ -66,7 +67,7 @@ def test_goal_list_は習慣ごとに1行で_瞑想の決め打ちの行は無�
         {'habit': '架空良', 'kind': 'good', 'target': 3, 'days': {'2026-W46': 2, '2026-W47': 1}},
         {'habit': '架空悪', 'kind': 'bad', 'target': None, 'days': {'2026-W46': None, '2026-W47': 4}},
     ]
-    rows = dashboard.goal_list(_goal_tables(), habits, '2026-W46')
+    rows = goals.goal_list(_goal_tables(), habits, '2026-W46')
     by_metric = {r['metric']: r for r in rows}
     assert by_metric['架空良 (日)'] == {'period': '週', 'habit': '架空良', 'metric': '架空良 (日)',
                                      'unit': '日', 'target': 3, 'this': 1, 'prev': 2, 'link': None}
@@ -74,4 +75,4 @@ def test_goal_list_は習慣ごとに1行で_瞑想の決め打ちの行は無�
     assert by_metric['架空悪 (日)']['prev'] is None   # 観測していない週は空セル
     assert not any(r['habit'] == '瞑想' for r in rows)
     assert {r['habit'] for r in rows} >= {'早起き', '睡眠', '筋トレ'}
-    assert set(rows[0]) == set(dashboard.COLUMNS['goals_list'])
+    assert set(rows[0]) == set(COLUMNS['goals_list'])

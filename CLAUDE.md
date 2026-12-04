@@ -149,7 +149,7 @@ ssh vaio 'bash -lc "~/repo/dailybuild/scripts/ops/weekly-routine.sh"'
 | 服・靴・メガネのための体のサイズ（`data/body_sizes.csv`）を扱うとき | [docs/body-sizes.md](docs/body-sizes.md) — 身長・腹囲は checkup.csv にあるので写さない |
 | `emotion.py` / `phq9.py` / `bowel.py` / `daily.py` / Google Forms を変更するとき | [docs/forms.md](docs/forms.md) — **PHQ-9 日本語版は転載禁止**。questionId の再採番で過去回答が孤立する |
 | `scripts/fetch_homeassistant.py` / 室内環境（HA の5分値）・HA の state 履歴を扱うとき | [docs/indoor.md](docs/indoor.md) — 照度は lux ではない相対値。室内と外気（weather.csv）は別物。state 履歴の開始時点の行は時刻が丸められているので保存しない |
-| `scripts/dashboard.py` / `scripts/ops/grafana/` を変更するとき | [docs/grafana.md](docs/grafana.md) — 計算は dashboard.py に1本。Grafana 側で集計・判定しない。欠測は空セル |
+| `scripts/dashboard.py` / `src/lib/dashboard/` / `scripts/ops/grafana/` を変更するとき | [docs/grafana.md](docs/grafana.md) — 計算は dashboard.py（表は lib/dashboard/）に1本。Grafana 側で集計・判定しない。欠測は空セル |
 | 持ち物（`scripts/homebox.py` / `data/inventory/items.csv`）を扱うとき | [docs/homebox.md](docs/homebox.md) — 正本は Homebox で items.csv は日次の写し。一覧は `includeArchived` を付けないと手放した物が消える。PUT は全欄置き換え |
 | 消耗品（`scripts/notion_consumables.py` / `data/inventory/consumables.csv`・`stocktake.csv`）を扱うとき | [docs/inventory.md](docs/inventory.md) — 正本は Notion「消耗品DB」で CSV は日次の写し。key は同期が振る。key の重複・0行では CSV を書かずに止まる |
 | `scripts/hevy.py` / 筋トレのセット記録・腹囲を扱うとき | [docs/hevy.md](docs/hevy.md) — 取得は手動 export 頼み。月名はアプリの表示言語で変わる。腹囲は Hevy だけが持つ |
