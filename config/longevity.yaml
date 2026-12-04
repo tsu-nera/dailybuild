@@ -7,7 +7,8 @@
 #   csv が ~/ で始まるのはリポジトリ外のファイル（satoru の session_log。除外率の高い回は lib 側で落とす）
 # sources が空の指標は「未測定」。網羅表に空欄の行として出る。測り始めたら source を足すだけ。
 # column が CSV に無いときはビルドが例外で止まる（typo が黙って未測定に見えるのを防ぐ）。
-# data/healthplanet_innerscan.csv の ffmi は計算列で、読むときに lib 側が足す。
+# csv: body_composition は CSV でなく体組成の窓口（lib/analytics/body_composition.py）。体重は全期間、
+#   体脂肪率などは HealthPlanet の日だけ。lbm・ffmi は窓口が足す計算列。
 # 指標の任意項目 hazard: 余命の差（longevity_lifespan.csv）の計算に使うハザード比。
 #   ref: 基準値 / per: 刻み / hr: 値が ref から per 上がるごとの HR / cite: 出典 / clamp: [下限, 上限]（どちらも null 可）
 #   HR = hr ** ((clamp(value) - ref) / per)。研究の範囲外への直線外挿を clamp で止める。
@@ -18,7 +19,7 @@
 
 metrics:
   - {key: body_age, card: true, name: '体内年齢（タニタ）', section: 0, unit: '歳', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'body_age', date_column: date, kind: daily},
+      {csv: body_composition, column: 'body_age', date_column: date, kind: daily},
     ]}
   - {key: vo2max, card: true, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
       {csv: data/wearable/cardio_score.csv, column: 'vo2_max', date_column: date, kind: daily},
@@ -68,26 +69,26 @@ metrics:
       {csv: data/blood_donation.csv, column: 'GA', date_column: date, kind: point},
     ]}
   - {key: visceral_fat, card: true, name: '内臓脂肪レベル', section: 2, unit: '', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'visceral_fat_level', date_column: date, kind: daily},
+      {csv: body_composition, column: 'visceral_fat_level', date_column: date, kind: daily},
     ]}
   - {key: waist, name: '腹囲', section: 2, unit: 'cm', sources: [
       {csv: data/checkup.csv, column: '腹囲', date_column: date, kind: point},
     ]}
   - {key: fasting_insulin, name: '空腹時インスリン', section: 2, unit: 'μU/mL', sources: []}
   - {key: weight, name: '体重', section: 3, unit: 'kg', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'weight', date_column: date, kind: daily},
+      {csv: body_composition, column: 'weight', date_column: date, kind: daily},
     ]}
   - {key: body_fat_rate, card: true, name: '体脂肪率', section: 3, unit: '%', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'body_fat_rate', date_column: date, kind: daily},
+      {csv: body_composition, column: 'body_fat_rate', date_column: date, kind: daily},
     ]}
   - {key: muscle_quality, name: '筋質点数', section: 3, unit: '', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'muscle_quality_score', date_column: date, kind: daily},
+      {csv: body_composition, column: 'muscle_quality_score', date_column: date, kind: daily},
     ]}
   - {key: bone_mass, name: '骨量', section: 3, unit: 'kg', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'bone_mass', date_column: date, kind: daily},
+      {csv: body_composition, column: 'bone_mass', date_column: date, kind: daily},
     ]}
   - {key: ffmi, card: true, name: 'FFMI', section: 3, unit: 'kg/m²', sources: [
-      {csv: data/healthplanet_innerscan.csv, column: 'ffmi', date_column: date, kind: daily},
+      {csv: body_composition, column: 'ffmi', date_column: date, kind: daily},
     ]}
   - {key: grip, card: true, name: '握力', section: 3, unit: 'kg', sources: [
       {csv: data/grip.csv, column: 'grip_kg', date_column: date, kind: daily},

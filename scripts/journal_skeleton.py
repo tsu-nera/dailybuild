@@ -45,6 +45,7 @@ from lib.analytics import workout as workout_lib  # noqa: E402
 from lib import exercise_source, hevy_csv  # noqa: E402
 from lib.bowel.render import CATEGORY_BOUNDS  # noqa: E402
 from lib.analytics.sleep.sleep_analysis import calc_sleep_timing  # noqa: E402
+from lib.analytics.body_composition import load_body_composition  # noqa: E402
 from lib.analytics.weight_daily import load_weight_daily  # noqa: E402
 from lib import forms_registry, gcalendar  # noqa: E402
 from lib.measurements_registry import Measurement, load_measurements  # noqa: E402
@@ -173,13 +174,22 @@ _SOURCE_PATHS = {
     'act': ('data/wearable/activity.csv', 'date'),
     'man': ('data/daily_morning.csv', 'date'),
     'eve': ('data/daily_evening.csv', 'date'),
-    # body レポートと同じ healthplanet_innerscan.csv を使う。体組成は3経路
-    # （Fitbit / HealthPlanet / Google Health）あるが統合しない方針なので、
-    # レポートと違う経路を読むと骨組みとレポートで数字が食い違う
-    'body': ('data/healthplanet_innerscan.csv', 'date'),
     # 握力だけの1問フォーム（Issue #338）。値はその朝の左右の最大値
     'grip': ('data/grip.csv', 'date'),
 }
+# 体組成（'body'）は CSV でなく lib.analytics.body_composition の窓口から読む（_source()）。
+# body レポート・Grafana と同じ窓口なので、骨組みとレポートで数字が食い違わない
+_SOURCE_KEYS = (*_SOURCE_PATHS, 'body')
+
+
+def _source(key):
+    """_SOURCE_KEYS の元データを _read() と同じ形（_date 列つき）で返す。無ければ空"""
+    if key != 'body':
+        return _read(*_SOURCE_PATHS[key])
+    df = load_body_composition(BASE_DIR)
+    if df.empty:
+        return pd.DataFrame()
+    return df.assign(_date=df['date'])
 
 # (英語列名, 日本語ラベル, ソースキー, 値の取り出し方, 単位, 桁数)
 # collect_metrics()（STATE.md の現在値表）と _metrics_frame()（metrics_daily.csv）
@@ -220,7 +230,7 @@ def _load_sources(lo, hi) -> dict:
     tdf（入眠潜時・起床後臥床）だけ lo〜hi で絞る。sleep_levels.csv 由来の
     計算が日ごとに閉じているため、範囲を広げても各日の値は変わらない。
     """
-    sleep = _main_sleep(_read(*_SOURCE_PATHS['sleep']))
+    sleep = _main_sleep(_source('sleep'))
     if not sleep.empty:
         sleep = sleep.groupby('_date').first().reset_index()
 
@@ -237,14 +247,14 @@ def _load_sources(lo, hi) -> dict:
 
     return {
         'sleep': sleep,
-        'hrv': _read(*_SOURCE_PATHS['hrv']),
-        'rhr': _read(*_SOURCE_PATHS['rhr']),
-        'br': _read(*_SOURCE_PATHS['br']),
-        'act': _read(*_SOURCE_PATHS['act']),
-        'man': _read(*_SOURCE_PATHS['man']),
-        'eve': _read(*_SOURCE_PATHS['eve']),
-        'body': _read(*_SOURCE_PATHS['body']),
-        'grip': _read(*_SOURCE_PATHS['grip']),
+        'hrv': _source('hrv'),
+        'rhr': _source('rhr'),
+        'br': _source('br'),
+        'act': _source('act'),
+        'man': _source('man'),
+        'eve': _source('eve'),
+        'body': _source('body'),
+        'grip': _source('grip'),
         'tdf': tdf,
     }
 
@@ -897,13 +907,13 @@ def collect_daily_detail(target: dt.date, days: int = 7) -> list[dict]:
     ts = pd.Timestamp(target)
     dates = pd.date_range(ts - pd.Timedelta(days=days - 1), ts, freq='D')
 
-    sleep = _main_sleep(_read(*_SOURCE_PATHS['sleep']))
+    sleep = _main_sleep(_source('sleep'))
     if not sleep.empty:
         sleep = sleep.groupby('_date').first()
 
     frames = {}
     for _label, key, col, window, _digits in _BASELINE_SPECS:
-        df = _read(*_SOURCE_PATHS[key])
+        df = _source(key)
         if df.empty or col not in df.columns:
             frames[key] = pd.DataFrame()
             continue
@@ -1112,8 +1122,8 @@ def write_state(target: dt.date) -> str:
 def _full_history_bounds() -> tuple[pd.Timestamp, pd.Timestamp] | None:
     """metrics_daily.csv の対象期間（各ソースが持つ範囲の和集合）を求める"""
     dates = []
-    for path, col in _SOURCE_PATHS.values():
-        df = _read(path, col)
+    for key in _SOURCE_KEYS:
+        df = _source(key)
         if not df.empty:
             dates.append(df['_date'].min())
             dates.append(df['_date'].max())
@@ -1150,8 +1160,8 @@ def write_metrics_csv() -> str:
 def write_weight_csv() -> str:
     """reports/weight_daily.csv を生成する（全上書き）
 
-    metrics_daily.csv の weight は HealthPlanet だけなので 2020-01 より前が無い。
-    全期間の体重はこちらを読む。経路の優先順は lib.analytics.weight_daily.SOURCES
+    date, weight, source の3列だけの全期間の体重。metrics_daily.csv の weight と同じ値で、
+    経路の優先順は lib.analytics.weight_daily.SOURCES
     """
     path = require_private_write(WEIGHT_FILE)
     ensure_dir(path.parent)

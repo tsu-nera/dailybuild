@@ -18,9 +18,9 @@ project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root / 'src'))
 
 from lib.analytics import body
+from lib.analytics.body_composition import load_body_composition
 
 BASE_DIR = project_root
-DATA_CSV = BASE_DIR / 'data/healthplanet_innerscan.csv'
 
 # 目標と到達予測はレポートに出さない。体の目標・計画の正本は
 # ~/repo/gtd/goals/strength.md で、ここは実測の推移だけを出す
@@ -90,15 +90,10 @@ def main():
     parser.add_argument('--output', type=Path, default=BASE_DIR / 'reports/body/interval/REPORT.md')
     args = parser.parse_args()
 
-    # Load data
-    if not DATA_CSV.exists():
-        print(f"Error: {DATA_CSV} not found")
+    df = load_body_composition(BASE_DIR).set_index('date')
+    if df.empty:
+        print("Error: 体組成のデータが無い")
         return 1
-
-    df = pd.read_csv(DATA_CSV, index_col='date', parse_dates=True)
-
-    # 計算カラムを追加（LBM, FFMI）
-    df = body.prepare_body_df(df)
 
     # ISO週番号でグルーピング（月曜始まり〜日曜終わり）
     # isocalendar() returns (year, week, day)

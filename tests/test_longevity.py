@@ -190,15 +190,20 @@ def test_non_numeric_values_are_dropped(tmp_path):
     assert [(o.date, o.value) for o in obs['x']] == [(dt.date(2026, 1, 7), 4.0)]
 
 
-def test_ffmi_computed_for_innerscan(tmp_path):
+def test_body_composition_source_reads_the_window(tmp_path):
+    """csv: body_composition は体組成の窓口を読む。ffmi は計算列、体重は Google Health の日も入る"""
     write_csv(tmp_path, 'data/healthplanet_innerscan.csv',
               'date,weight,body_fat_mass\n2026-01-05,70,10\n')
-    src = {'csv': 'data/healthplanet_innerscan.csv', 'column': 'ffmi',
-           'date_column': 'date', 'kind': 'daily'}
-    metrics = load_registry(write_registry(tmp_path, [{**ENTRY, 'key': 'ffmi', 'sources': [src]}]))
+    write_csv(tmp_path, 'data/googlehealth/weight.csv',
+              'time,date,weight_kg\n2015-01-05 07:00:00,2015-01-05,72\n')
+    sources = {key: [{'csv': 'body_composition', 'column': key, 'date_column': 'date', 'kind': 'daily'}]
+               for key in ('ffmi', 'weight')}
+    metrics = load_registry(write_registry(
+        tmp_path, [{**ENTRY, 'key': k, 'sources': v} for k, v in sources.items()]))
     obs = read_observations(metrics, resolver(tmp_path))
     # LBM 60kg・身長170cm: 60 / 1.7^2 + 6.1 * (1.8 - 1.7)
-    assert obs['ffmi'][0].value == pytest.approx(60 / 1.7 ** 2 + 0.61)
+    assert [o.value for o in obs['ffmi']] == [pytest.approx(60 / 1.7 ** 2 + 0.61)]
+    assert [(o.date, o.value) for o in obs['weight']] == [(dt.date(2015, 1, 5), 72.0), (dt.date(2026, 1, 5), 70.0)]
 
 
 def test_repository_registry_has_sections_4_to_9():

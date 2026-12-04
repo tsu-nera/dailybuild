@@ -14,7 +14,7 @@ import yaml
 DB = Path(__file__).parent.parent
 DATA = DB / "data"
 sys.path.insert(0, str(DB / "src"))
-from lib.analytics.body import prepare_body_df  # noqa: E402  FFMI は dailybuild の補正式に揃える
+from lib.analytics.body_composition import load_body_composition  # noqa: E402
 
 
 def norm(s):
@@ -22,11 +22,10 @@ def norm(s):
 
 
 def body_monthly(months):
-    d = pd.read_csv(DATA / "healthplanet_innerscan.csv", parse_dates=["date"])
-    d = prepare_body_df(d)
+    d = load_body_composition(DB)
     d = d[d.date >= pd.Timestamp.today().normalize() - pd.DateOffset(months=months)]
     g = d.groupby(d.date.dt.to_period("M")).agg(
-        測定日数=("weight", "size"), 体重=("weight", "mean"), 体脂肪率=("body_fat_rate", "mean"),
+        測定日数=("weight", "count"), 体重=("weight", "mean"), 体脂肪率=("body_fat_rate", "mean"),
         除脂肪量=("lbm", "mean"), FFMI=("ffmi", "mean"), 体水分率=("body_water_rate", "mean"))
     print("## 体組成の月平均\n")
     print(g.round(2).to_markdown())

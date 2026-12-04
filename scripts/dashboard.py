@@ -39,7 +39,7 @@ sys.path.insert(0, str(project_root / 'src'))
 
 from lib.analytics.hr_zones import calc_age, load_personal_config  # noqa: E402
 from lib import assets, balances, consumables, exercise_source, hevy_csv, longevity, meditation  # noqa: E402
-from lib.analytics import activity, body  # noqa: E402
+from lib.analytics import activity, body_composition  # noqa: E402
 from lib.analytics import workout  # noqa: E402
 from lib.habits import config as habits_config  # noqa: E402
 from lib.habits import weekly as habits_weekly  # noqa: E402
@@ -54,7 +54,6 @@ from journal_skeleton import collect_daily_detail, collect_pipeline  # noqa: E40
 SLEEP_CSV = project_root / 'data/wearable/sleep.csv'
 STEPS_CSV = project_root / 'data/wearable/steps_intraday.csv'
 WORKOUTS_CSV = project_root / 'data/hevy/workouts.csv'
-INNERSCAN_CSV = project_root / 'data/healthplanet_innerscan.csv'
 SPO2_CSV = project_root / 'data/wearable/spo2.csv'
 NUTRITION_CSV = project_root / 'data/wearable/nutrition.csv'
 EXERCISE_CSV = project_root / 'data/googlehealth/exercise.csv'
@@ -237,20 +236,31 @@ def _sport_by_day(sessions, calc) -> dict:
     return {pd.Timestamp(r['date']).date(): r for r in (stats or {}).get('daily', [])}
 
 
-def daily_start(today: dt.date, *paths: Path) -> dt.date:
-    """daily.csv の最初の日（各 CSV の1列目の日付の最小）。推移は Grafana の時間範囲で絞るので、表は全期間を持つ"""
+def daily_start(today: dt.date, comp: pd.DataFrame, *paths: Path) -> dt.date:
+    """daily.csv の最初の日（体組成と各 CSV の1列目の日付の最小）。推移は Grafana の時間範囲で絞るので、表は全期間を持つ"""
     firsts = [pd.to_datetime(pd.read_csv(p, usecols=[0]).iloc[:, 0]).min().date()
               for p in paths if p.exists()]
+    if not comp.empty:
+        firsts.append(comp['date'].min().date())
     return min(firsts, default=today)
 
 
-def build_daily(lo: dt.date, hi: dt.date, *, sleep_csv: Path = SLEEP_CSV,
-                innerscan_csv: Path = INNERSCAN_CSV, spo2_csv: Path = SPO2_CSV,
+def _private(rel: str) -> Path:
+    return require_private_path(project_root / rel)
+
+
+def daily_table(today: dt.date) -> list[dict]:
+    comp = body_composition.read_body_composition(_private)
+    return build_daily(daily_start(today, comp, SLEEP_CSV), today, comp=comp)
+
+
+def build_daily(lo: dt.date, hi: dt.date, *, comp: pd.DataFrame, sleep_csv: Path = SLEEP_CSV,
+                spo2_csv: Path = SPO2_CSV,
                 nutrition_csv: Path = NUTRITION_CSV, exercise_csv: Path = EXERCISE_CSV,
                 grip_csv: Path = GRIP_CSV) -> list[dict]:
     """body / sleep / mind 画面の日次表。データの無い日・指標は空セル（0にしない）
 
-    体組成は body レポートと同じ healthplanet_innerscan.csv と body.prepare_body_df()。
+    comp は lib.analytics.body_composition の体組成（体重は全期間・体脂肪率などは HealthPlanet の日だけ）。
     HRV / RHR のベースラインは STATE.md と同じ collect_daily_detail()（mind レポートと同じ関数・窓）。
     帯（lo / hi）は ±1SD。z の判定は Grafana でしない。
     """
@@ -258,9 +268,7 @@ def build_daily(lo: dt.date, hi: dt.date, *, sleep_csv: Path = SLEEP_CSV,
     main = main_sleep(raw_sleep, lo, hi).set_index('date')
     debt = debt_by_day(raw_sleep, lo, hi)
 
-    comp = _by_date(innerscan_csv)
-    if not comp.empty:
-        comp = body.prepare_body_df(comp)
+    comp = comp.set_index(comp['date'].dt.date)
     spo2 = _by_date(spo2_csv)
     nut = _by_date(nutrition_csv)
     grip = _by_date(grip_csv)
@@ -468,7 +476,7 @@ def goal_tables(today: dt.date, weeks: int) -> dict[str, list[dict]]:
 # 画面ごとの表のまとまり。新しい画面はここに1グループ足す（サブコマンドを増やさない）
 GROUPS = {
     'goals': lambda today, weeks: goal_tables(today, weeks),
-    'daily': lambda today, weeks: {'daily': build_daily(daily_start(today, SLEEP_CSV, INNERSCAN_CSV), today)},
+    'daily': lambda today, weeks: {'daily': daily_table(today)},
     'consumables': lambda today, weeks: consumable_tables(today),
     'assets': lambda today, weeks: asset_tables(),
     'balances': lambda today, weeks: balance_tables(today),

@@ -27,10 +27,12 @@
 （あちらは取得の正本で、派生を混ぜると意味が壊れる）。
 
 体重の全期間は `reports/weight_daily.csv`（`date, weight, source`。同じく毎日**全上書き**）。
-`metrics_daily.csv` の `weight` は HealthPlanet だけで 2020-01 より前が無いので、長期の体重はこちらを読む。
+`metrics_daily.csv` の `weight` も同じ値（2012〜）で、`body_fat`・`body_water` は HealthPlanet の日（2020-01〜）だけ。
 経路は `lib.analytics.weight_daily.SOURCES` の優先順で日ごとに1つ採る（HealthPlanet → Google Health）。
-`data/wearable/body_weight.csv`（Fitbit）は Google Health に全日が含まれるので使わない。体脂肪率は機器ごとに
-推定式が違うので入れない。新しい体重計を足すときは `SOURCES` に1行足す。
+`data/wearable/body_weight.csv`（Fitbit）は Google Health に全日が含まれるので使わない。新しい体重計を足すときは `SOURCES` に1行足す。
+
+体組成を読むコードは `data/healthplanet_innerscan.csv` を直に読まず、窓口 `lib.analytics.body_composition`
+（`load_body_composition(base_dir)`）を呼ぶ。経路のつなぎ方（体脂肪率などをつながない理由も）はそのモジュールの docstring にある。
 
 `sleep_debt` は**意図的に入れていない**。欠測日を睡眠0hとして計上しており、
 相関では実データとして扱われてしまう。0埋めは STATE.md のストリーク用途に

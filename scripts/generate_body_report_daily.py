@@ -22,6 +22,7 @@ sys.path.insert(0, str(project_root / 'src'))
 
 from lib import exercise_source, hevy_csv
 from lib.analytics import sleep, hrv, body, nutrition, activity, workout
+from lib.analytics.body_composition import load_body_composition
 from lib.analytics import hr_zones
 from lib.analytics import zone2
 from lib.analytics.nutrition_logging import load_nutrition_with_logging_mode
@@ -31,7 +32,6 @@ from lib.utils.data_loader import determine_target_period
 from lib.utils.private_data import ensure_dir
 
 BASE_DIR = project_root
-DATA_CSV = BASE_DIR / 'data/healthplanet_innerscan.csv'
 SLEEP_MASTER_CSV = BASE_DIR / 'data/wearable/sleep.csv'
 ACTIVITY_MASTER_CSV = BASE_DIR / 'data/wearable/activity.csv'
 HRV_MASTER_CSV = BASE_DIR / 'data/wearable/hrv.csv'
@@ -373,7 +373,7 @@ def prepare_report_data(df, stats, sleep_stats=None, activity_stats=None,
 
     # 体重トレンド（kg/週）。3週窓が要るためレポート期間でフィルタする前の
     # 全履歴から計算する（--days 7 等の短い期間フィルタの影響を受けない）。
-    df_weight_full = pd.read_csv(DATA_CSV)
+    df_weight_full = load_body_composition(BASE_DIR)
     weight_trend = calc_weight_trend(
         df_weight_full, end_date=target_end if target_end is not None else end_date
     )
@@ -746,7 +746,7 @@ def main():
         target_end = None
 
     # Load data
-    df = pd.read_csv(DATA_CSV, index_col='date', parse_dates=True)
+    df = load_body_composition(BASE_DIR).set_index('date')
 
     # Filter by week, month or days
     df = filter_dataframe_by_period(
@@ -761,9 +761,6 @@ def main():
 
     df = df.reset_index()
     print(f'Data: {len(df)} days')
-
-    # 計算カラムを追加（LBM, FFMI）
-    df = body.prepare_body_df(df)
 
     # Output directory
     output_dir = determine_output_dir(BASE_DIR, 'body', args.output, week, month, year)

@@ -154,7 +154,7 @@
           "sort": "none"
         }
       },
-      "description": "HealthPlanet（healthplanet_innerscan.csv）。筋肉量・体脂肪率は体水分の振れを追う。欠測は空白（0にしない）。今日の行は途中。期間は右上の時間範囲で変える"
+      "description": "体重は全期間（HealthPlanet → Google Health）、体組成は HealthPlanet の日だけ（lib/analytics/body_composition.py）。筋肉量・体脂肪率は体水分の振れを追う。欠測は空白（0にしない）。今日の行は途中。期間は右上の時間範囲で変える"
     },
     {
       "id": 2,
