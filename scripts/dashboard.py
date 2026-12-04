@@ -38,7 +38,8 @@ from lib.dashboard import daily, goals, screens  # noqa: E402
 from lib.dashboard.columns import write_csvs  # noqa: E402
 from lib.dashboard.paths import CSV_DIR, SLEEP_CSV  # noqa: E402
 from lib.utils.private_data import require_private_path  # noqa: E402
-from journal_skeleton import collect_daily_detail, collect_pipeline  # noqa: E402
+from lib.journal.pipeline import collect_pipeline  # noqa: E402
+from lib.journal.state import collect_daily_detail  # noqa: E402
 
 # 画面ごとの表のまとまり。新しい画面はここに1グループ足す（サブコマンドを増やさない）
 GROUPS = {

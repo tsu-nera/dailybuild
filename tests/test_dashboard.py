@@ -16,14 +16,14 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
 sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
-import journal_skeleton as js
+from lib.journal import pipeline
 from lib.dashboard import goals
 from lib.dashboard.columns import COLUMNS, write_csvs
 from lib.utils import private_data
 
 
 def test_collect_pipeline_は許容日数を返す():
-    assert all('tolerance' in r for r in js.collect_pipeline(dt.date(2026, 11, 7)))
+    assert all('tolerance' in r for r in pipeline.collect_pipeline(dt.date(2026, 11, 7)))
 
 
 def test_未マウントの_reports_へは書かずに落ちる(tmp_path, monkeypatch):

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-import journal_skeleton as js  # noqa: E402
+from lib.journal import pipeline, sources  # noqa: E402
 from lib import forms_registry  # noqa: E402
 from lib.forms_registry import RegistryError, load_forms  # noqa: E402
 from lib.measurements_registry import load_measurements  # noqa: E402
@@ -62,7 +62,7 @@ def write_registry(tmp_path, entries):
 
 def test_pipeline_rows_are_unchanged_by_registry():
     # 体組成だけフォームの後ろへ移った（フォームは yaml の順で1か所に入る）。行と値は同じ
-    rows = js.pipeline_sources(load_forms())
+    rows = pipeline.pipeline_sources(load_forms())
     # 握力（#338）は導入後に足した行なので基準には含めず、あることだけ確かめる
     assert sorted(r for r in rows if r[0] != '握力') == sorted(PIPELINE_BEFORE)
     assert ('握力', 'data/grip.csv', 'date', 3, 'active', '') in rows
@@ -74,7 +74,7 @@ def test_pipeline_rows_are_unchanged_by_registry():
 def test_sparse_rows_keep_forms_and_measurements():
     # 手入力の指標は config/measurements.yaml へ移った（#246 で血圧を追加）。
     # フォーム由来（排便・聴力 #345）は今までどおり後ろに並び、間隔を持たない
-    rows = js.sparse_sources(load_forms(), load_measurements())
+    rows = sources.sparse_sources(load_forms(), load_measurements())
     assert [(m.key, m.csv, m.date_column, m.name) for m in rows] == SPARSE_AFTER
     assert rows[-1].expect_every_days is None
 
@@ -88,10 +88,10 @@ def test_deprecated_form_is_fetched_but_not_shown(tmp_path):
          'cadence': 'sparse', 'status': 'deprecated'},
     ]
     forms = load_forms(write_registry(tmp_path, entries))
-    names = [r[0] for r in js.pipeline_sources(forms)]
+    names = [r[0] for r in pipeline.pipeline_sources(forms)]
     assert 'フォームX' in names
     assert '止めたフォーム' not in names
-    assert 'gone' not in [m.key for m in js.sparse_sources(forms, [])]
+    assert 'gone' not in [m.key for m in sources.sparse_sources(forms, [])]
     assert [f.key for f in forms_registry.review_forms(forms, 'daily')] == ['x']
     assert [f.key for f in forms_registry.fetch_forms(forms)] == ['x', 'gone']
 
@@ -101,13 +101,13 @@ def test_real_registry_keeps_fetching_deprecated_emotion():
                          capture_output=True, text=True, check=True).stdout
     assert 'emotion\t気分記録' in out.splitlines()
     forms = load_forms()
-    assert '気分記録' not in [r[0] for r in js.pipeline_sources(forms)]
+    assert '気分記録' not in [r[0] for r in pipeline.pipeline_sources(forms)]
     assert 'emotion' not in [f.key for f in forms_registry.review_forms(forms, 'daily')]
 
 
 def test_stale_after_days_null_keeps_form_out_of_pipeline(tmp_path):
     forms = load_forms(write_registry(tmp_path, [{**ENTRY, 'stale_after_days': None}]))
-    assert 'フォームX' not in [r[0] for r in js.pipeline_sources(forms)]
+    assert 'フォームX' not in [r[0] for r in pipeline.pipeline_sources(forms)]
 
 
 # --- 壊れたエントリは読み込み時に落とす ---

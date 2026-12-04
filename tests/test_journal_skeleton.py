@@ -19,24 +19,24 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
 sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
-import journal_skeleton as js
+from lib.journal import metrics, paths, pipeline, skeleton, sources, state, streaks
 from lib.measurements_registry import Measurement
 
 
 @pytest.fixture
 def journal_dir(tmp_path, monkeypatch):
     """週ファイルの書き先を一時ディレクトリへ向ける"""
-    monkeypatch.setattr(js, 'JOURNAL_DIR', tmp_path)
-    monkeypatch.setattr(js, 'INDEX_FILE', tmp_path / 'JOURNAL.md')
+    monkeypatch.setattr(paths, 'JOURNAL_DIR', tmp_path)
+    monkeypatch.setattr(paths, 'INDEX_FILE', tmp_path / 'JOURNAL.md')
     # 骨組みの中身はデータ依存なので固定する（ここでの関心は書き込み制御）
-    monkeypatch.setattr(js, 'render_skeleton',
-                        lambda target: f'{js.START_MARKER}\nBODY {target}\n{js.END_MARKER}')
+    monkeypatch.setattr(skeleton, 'render_skeleton',
+                        lambda target: f'{skeleton.START_MARKER}\nBODY {target}\n{skeleton.END_MARKER}')
     return tmp_path
 
 
 def test_creates_week_file_and_entry(journal_dir):
     day = dt.date(2026, 8, 29)
-    assert js.upsert_entry(day) == 'created'
+    assert skeleton.upsert_entry(day) == 'created'
 
     path = journal_dir / '2026-W35.md'
     text = path.read_text(encoding='utf-8')
@@ -47,26 +47,26 @@ def test_creates_week_file_and_entry(journal_dir):
 
 def test_rerun_does_not_duplicate_entry(journal_dir):
     day = dt.date(2026, 8, 29)
-    js.upsert_entry(day)
-    assert js.upsert_entry(day) == 'unchanged'
+    skeleton.upsert_entry(day)
+    assert skeleton.upsert_entry(day) == 'unchanged'
 
     text = (journal_dir / '2026-W35.md').read_text(encoding='utf-8')
     assert text.count('## 2026-08-29') == 1
-    assert text.count(js.START_MARKER) == 1
+    assert text.count(skeleton.START_MARKER) == 1
 
 
 def test_refresh_replaces_only_skeleton_and_keeps_discussion(journal_dir, monkeypatch):
     day = dt.date(2026, 8, 29)
-    js.upsert_entry(day)
+    skeleton.upsert_entry(day)
 
     path = journal_dir / '2026-W35.md'
     text = path.read_text(encoding='utf-8')
     path.write_text(text.rstrip('\n') + '\n\n**Discussion**: 手で書いた考察\n',
                     encoding='utf-8')
 
-    monkeypatch.setattr(js, 'render_skeleton',
-                        lambda target: f'{js.START_MARKER}\nUPDATED\n{js.END_MARKER}')
-    assert js.upsert_entry(day) == 'updated'
+    monkeypatch.setattr(skeleton, 'render_skeleton',
+                        lambda target: f'{skeleton.START_MARKER}\nUPDATED\n{skeleton.END_MARKER}')
+    assert skeleton.upsert_entry(day) == 'updated'
 
     text = path.read_text(encoding='utf-8')
     assert 'UPDATED' in text
@@ -84,14 +84,14 @@ def test_never_touches_entry_without_markers(journal_dir):
     )
     path.write_text(original, encoding='utf-8')
 
-    assert js.upsert_entry(dt.date(2026, 8, 7)) == 'skipped'
+    assert skeleton.upsert_entry(dt.date(2026, 8, 7)) == 'skipped'
     assert path.read_text(encoding='utf-8') == original
 
 
 def test_inserts_in_date_order(journal_dir):
-    js.upsert_entry(dt.date(2026, 8, 29))
-    js.upsert_entry(dt.date(2026, 8, 25))
-    js.upsert_entry(dt.date(2026, 8, 27))
+    skeleton.upsert_entry(dt.date(2026, 8, 29))
+    skeleton.upsert_entry(dt.date(2026, 8, 25))
+    skeleton.upsert_entry(dt.date(2026, 8, 27))
 
     text = (journal_dir / '2026-W35.md').read_text(encoding='utf-8')
     order = [line for line in text.splitlines() if line.startswith('## 2026-')]
@@ -103,15 +103,15 @@ def test_index_row_added_once_and_summary_preserved(journal_dir):
     index.write_text('# Health Journal Index\n\n| 期間 | ファイル | 要約 |\n|---|---|---|\n',
                      encoding='utf-8')
 
-    assert js.ensure_index_row(dt.date(2026, 8, 29)) == 'added'
-    assert js.ensure_index_row(dt.date(2026, 8, 29)) == 'exists'
+    assert skeleton.ensure_index_row(dt.date(2026, 8, 29)) == 'added'
+    assert skeleton.ensure_index_row(dt.date(2026, 8, 29)) == 'exists'
 
     text = index.read_text(encoding='utf-8')
     assert text.count('[2026-W35]') == 1
 
     # 要約を書き換えたあとに再実行しても上書きしない
     index.write_text(text.replace('（骨組みのみ・要約未記入）', '週の要約'), encoding='utf-8')
-    assert js.ensure_index_row(dt.date(2026, 8, 29)) == 'exists'
+    assert skeleton.ensure_index_row(dt.date(2026, 8, 29)) == 'exists'
     assert '週の要約' in index.read_text(encoding='utf-8')
 
 
@@ -130,9 +130,9 @@ def test_index_stays_newest_first_when_backfilling(journal_dir):
         encoding='utf-8')
 
     # 当週を足したあとに、間の2週を古い順で埋める（--since の処理順）
-    js.ensure_index_row(dt.date(2026, 8, 29))   # W35
-    js.ensure_index_row(dt.date(2026, 8, 10))   # W33
-    js.ensure_index_row(dt.date(2026, 8, 17))   # W34
+    skeleton.ensure_index_row(dt.date(2026, 8, 29))   # W35
+    skeleton.ensure_index_row(dt.date(2026, 8, 10))   # W33
+    skeleton.ensure_index_row(dt.date(2026, 8, 17))   # W34
 
     assert _index_weeks(index) == ['2026-W35', '2026-W34', '2026-W33', '2026-W32']
     assert '既存の要約' in index.read_text(encoding='utf-8')
@@ -148,7 +148,7 @@ def test_index_does_not_disturb_monthly_table(journal_dir):
         '| 2026-04 | [2026-04](2026-04.md) | 月 |\n',
         encoding='utf-8')
 
-    js.ensure_index_row(dt.date(2026, 8, 29))
+    skeleton.ensure_index_row(dt.date(2026, 8, 29))
 
     text = index.read_text(encoding='utf-8')
     assert _index_weeks(index) == ['2026-W35', '2026-W32']
@@ -158,7 +158,7 @@ def test_index_does_not_disturb_monthly_table(journal_dir):
 @pytest.fixture
 def data_root(tmp_path, monkeypatch):
     """CSV の読み先を一時ディレクトリへ向ける"""
-    monkeypatch.setattr(js, 'BASE_DIR', tmp_path)
+    monkeypatch.setattr(paths, 'BASE_DIR', tmp_path)
     (tmp_path / 'd').mkdir()
     return tmp_path
 
@@ -183,30 +183,30 @@ def test_sparse_source_absence_is_not_reported_as_missing(data_root, monkeypatch
     """
     _write(data_root, 'daily.csv', ['2026-08-29'])
     _write(data_root, 'sparse.csv', ['2026-08-23'])
-    monkeypatch.setattr(js, 'DAILY_SOURCES', [('daily', 'd/daily.csv', 'date')])
-    monkeypatch.setattr(js, 'SPARSE_SOURCES', [_sparse()])
+    monkeypatch.setattr(sources, 'DAILY_SOURCES', [('daily', 'd/daily.csv', 'date')])
+    monkeypatch.setattr(sources, 'SPARSE_SOURCES', [_sparse()])
 
     target = dt.date(2026, 8, 29)
-    assert js.collect_missing(target) == []
-    assert js.collect_last_seen(target) == ['疎な指標 6日前（08-23）']
+    assert skeleton.collect_missing(target) == []
+    assert skeleton.collect_last_seen(target) == ['疎な指標 6日前（08-23）']
 
 
 def test_daily_source_absence_is_still_reported(data_root, monkeypatch):
     """毎日あるはずのソースが欠けたら従来どおり欠測として出す"""
     _write(data_root, 'daily.csv', ['2026-08-28'])
-    monkeypatch.setattr(js, 'DAILY_SOURCES', [('daily', 'd/daily.csv', 'date')])
-    monkeypatch.setattr(js, 'SPARSE_SOURCES', [])
+    monkeypatch.setattr(sources, 'DAILY_SOURCES', [('daily', 'd/daily.csv', 'date')])
+    monkeypatch.setattr(sources, 'SPARSE_SOURCES', [])
 
-    assert js.collect_missing(dt.date(2026, 8, 29)) == ['daily']
+    assert skeleton.collect_missing(dt.date(2026, 8, 29)) == ['daily']
 
 
 def test_sparse_source_never_recorded(data_root, monkeypatch):
     """一度も記録が無い疎な指標は「記録なし」と出す（0日前と誤読させない）"""
     _write(data_root, 'sparse.csv', [])
-    monkeypatch.setattr(js, 'DAILY_SOURCES', [])
-    monkeypatch.setattr(js, 'SPARSE_SOURCES', [_sparse()])
+    monkeypatch.setattr(sources, 'DAILY_SOURCES', [])
+    monkeypatch.setattr(sources, 'SPARSE_SOURCES', [_sparse()])
 
-    assert js.collect_last_seen(dt.date(2026, 8, 29)) == ['疎な指標 記録なし']
+    assert skeleton.collect_last_seen(dt.date(2026, 8, 29)) == ['疎な指標 記録なし']
 
 
 # --- 疎な指標の期限切れ（config/measurements.yaml の expect_every_days） ---
@@ -216,12 +216,12 @@ def test_sparse_overdue_only_when_elapsed_exceeds_interval(data_root, monkeypatc
     _write(data_root, 'over.csv', ['2026-08-21'])   # 8日前
     _write(data_root, 'edge.csv', ['2026-08-22'])   # 7日前
     _write(data_root, 'free.csv', ['2026-08-01'])   # 28日前・間隔なし
-    monkeypatch.setattr(js, 'SPARSE_SOURCES', [
+    monkeypatch.setattr(sources, 'SPARSE_SOURCES', [
         _sparse('over', every=7), _sparse('edge', every=7), _sparse('free')])
 
-    rows = js.collect_sparse(dt.date(2026, 8, 29))
+    rows = skeleton.collect_sparse(dt.date(2026, 8, 29))
     assert [r['overdue'] for r in rows] == [True, False, None]
-    assert js.collect_last_seen(dt.date(2026, 8, 29)) == [
+    assert skeleton.collect_last_seen(dt.date(2026, 8, 29)) == [
         'over 8日前（08-21）・期限切れ（7日ごと）',
         'edge 7日前（08-22）',
         'free 28日前（08-01）',
@@ -231,24 +231,24 @@ def test_sparse_overdue_only_when_elapsed_exceeds_interval(data_root, monkeypatc
 def test_sparse_never_recorded_is_overdue_only_with_interval(data_root, monkeypatch):
     _write(data_root, 'a.csv', [])
     _write(data_root, 'b.csv', [])
-    monkeypatch.setattr(js, 'SPARSE_SOURCES', [_sparse('a', every=7), _sparse('b')])
+    monkeypatch.setattr(sources, 'SPARSE_SOURCES', [_sparse('a', every=7), _sparse('b')])
 
-    assert js.collect_last_seen(dt.date(2026, 8, 29)) == [
+    assert skeleton.collect_last_seen(dt.date(2026, 8, 29)) == [
         'a 記録なし・期限切れ（7日ごと）', 'b 記録なし']
 
 
 def test_state_shows_sparse_table(data_root, monkeypatch):
     _write(data_root, 'bp.csv', ['2026-08-21'])
     _write(data_root, 'bowel.csv', ['2026-08-29'])
-    monkeypatch.setattr(js, 'SPARSE_SOURCES', [
+    monkeypatch.setattr(sources, 'SPARSE_SOURCES', [
         _sparse('bp', name='血圧', every=7, when='ふらつきの日'), _sparse('bowel', name='排便')])
-    for name in ('collect_metrics', 'collect_streaks', 'collect_open_actions',
-                 'collect_pipeline'):
-        monkeypatch.setattr(js, name, lambda *a: [])
-    monkeypatch.setattr(js, 'collect_last_run', lambda: None)
-    monkeypatch.setattr(js, 'warn_unwritten', lambda target: [])
+    for mod, name in ((metrics, 'collect_metrics'), (streaks, 'collect_streaks'),
+                      (state, 'collect_open_actions'), (pipeline, 'collect_pipeline')):
+        monkeypatch.setattr(mod, name, lambda *a: [])
+    monkeypatch.setattr(pipeline, 'collect_last_run', lambda: None)
+    monkeypatch.setattr(skeleton, 'warn_unwritten', lambda target: [])
 
-    out = js.render_state(dt.date(2026, 8, 29))
+    out = state.render_state(dt.date(2026, 8, 29))
     assert '| 指標 | 最終 | 経過 | 間隔 | 判定 | 測るとき |' in out
     assert '| 血圧 | 08-21 | 8日前 | 7日ごと | 期限切れ | ふらつきの日 |' in out
     assert '| 排便 | 08-29 | 当日 | - | - | - |' in out
@@ -266,7 +266,7 @@ def _write_bowel(root, rows):
 
 def test_bowel_absent_csv_is_none(data_root):
     """CSV が無ければ None。骨組みに「排便」の行自体を出さない"""
-    assert js.collect_bowel(dt.date(2026, 9, 1)) is None
+    assert skeleton.collect_bowel(dt.date(2026, 9, 1)) is None
 
 
 def test_bowel_counts_and_categories(data_root):
@@ -277,7 +277,7 @@ def test_bowel_counts_and_categories(data_root):
         # 窓の外（7日前より古い）。直近7日に混ぜない
         ('2026-08-20 08:00:00', 4),
     ])
-    got = js.collect_bowel(dt.date(2026, 9, 1))
+    got = skeleton.collect_bowel(dt.date(2026, 9, 1))
 
     assert got['today'] == [2, 4]
     assert got['week_count'] == 3
@@ -292,22 +292,22 @@ def test_bowel_no_record_today_is_not_zero(data_root):
     便秘として集計に混ざる（欠測の捏造）。
     """
     _write_bowel(data_root, [('2026-08-30 08:05:00', 4)])
-    got = js.collect_bowel(dt.date(2026, 9, 1))
+    got = skeleton.collect_bowel(dt.date(2026, 9, 1))
 
     assert got['today'] == []
     assert got['today_rows'] == 0
-    assert '記録なし' in js._fmt_bowel(got)
-    assert '0回' not in js._fmt_bowel(got)
+    assert '記録なし' in skeleton._fmt_bowel(got)
+    assert '0回' not in skeleton._fmt_bowel(got)
 
 
 def test_bowel_unparseable_type_is_not_dropped_silently(data_root):
     """送信はあったが型が読めない日を「記録なし」にしない"""
     _write_bowel(data_root, [('2026-09-01 07:12:00', None)])
-    got = js.collect_bowel(dt.date(2026, 9, 1))
+    got = skeleton.collect_bowel(dt.date(2026, 9, 1))
 
     assert got['today'] == []
     assert got['today_rows'] == 1
-    assert '型 不明' in js._fmt_bowel(got)
+    assert '型 不明' in skeleton._fmt_bowel(got)
 
 
 # --- 日次記録（旧 manual.csv からの読み先差し替え、Issue #137） ---
@@ -357,11 +357,11 @@ def test_collect_metrics_reads_daily_morning_mind_body_sleep(data_root):
          'body_score': 5, 'sleep_score': 3},
     ])
 
-    metrics = {m['label']: m for m in js.collect_metrics(dt.date(2026, 9, 5))}
+    by_label = {m['label']: m for m in metrics.collect_metrics(dt.date(2026, 9, 5))}
 
-    assert metrics['主観 mind']['today'] == 4.0
-    assert metrics['主観 body']['today'] == 5.0
-    assert metrics['主観 sleep']['today'] == 3.0
+    assert by_label['主観 mind']['today'] == 4.0
+    assert by_label['主観 body']['today'] == 5.0
+    assert by_label['主観 sleep']['today'] == 3.0
 
 
 def test_collect_metrics_reads_mixed_sheet_and_form_source(data_root):
@@ -373,10 +373,10 @@ def test_collect_metrics_reads_mixed_sheet_and_form_source(data_root):
          'body_score': 5, 'head_score': 4, 'sleep_score': 5},
     ])
 
-    metrics = {m['label']: m for m in js.collect_metrics(dt.date(2026, 9, 5))}
+    by_label = {m['label']: m for m in metrics.collect_metrics(dt.date(2026, 9, 5))}
 
-    assert metrics['主観 mind']['today'] == 5.0
-    assert metrics['主観 head']['today'] == 4.0
+    assert by_label['主観 mind']['today'] == 5.0
+    assert by_label['主観 head']['today'] == 4.0
 
 
 def test_collect_metrics_head_score_all_missing_is_not_an_error(data_root):
@@ -389,10 +389,10 @@ def test_collect_metrics_head_score_all_missing_is_not_an_error(data_root):
          'body_score': 3, 'sleep_score': 3},
     ])
 
-    metrics = {m['label']: m for m in js.collect_metrics(dt.date(2026, 9, 5))}
+    by_label = {m['label']: m for m in metrics.collect_metrics(dt.date(2026, 9, 5))}
 
-    assert metrics['主観 head']['today'] is None
-    assert metrics['主観 head']['recent'] is None
+    assert by_label['主観 head']['today'] is None
+    assert by_label['主観 head']['recent'] is None
 
 
 def test_collect_comment_reads_daily_morning(data_root):
@@ -401,7 +401,7 @@ def test_collect_comment_reads_daily_morning(data_root):
          'comment': 'うつで11時起床'},
     ])
 
-    assert js.collect_comment(dt.date(2026, 9, 5)) == 'うつで11時起床'
+    assert skeleton.collect_comment(dt.date(2026, 9, 5)) == 'うつで11時起床'
 
 
 def test_state_series_head_all_missing_does_not_raise(data_root):
@@ -411,7 +411,7 @@ def test_state_series_head_all_missing_does_not_raise(data_root):
          'body_score': 1, 'sleep_score': 1},
     ])
 
-    series = js._state_series(dt.date(2026, 9, 5))
+    series = streaks._state_series(dt.date(2026, 9, 5))
 
     assert 'head' not in series
     assert series['mind'].loc[pd.Timestamp('2026-09-05')] == 1
@@ -458,7 +458,7 @@ def _write_innerscan(root, rows):
 @pytest.fixture
 def metrics_root(data_root, monkeypatch, tmp_path):
     """metrics_daily.csv の書き先も一時ディレクトリへ向ける"""
-    monkeypatch.setattr(js, 'METRICS_FILE', tmp_path / 'reports' / 'metrics_daily.csv')
+    monkeypatch.setattr(paths, 'METRICS_FILE', tmp_path / 'reports' / 'metrics_daily.csv')
     return data_root
 
 
@@ -502,18 +502,18 @@ def _seed_metrics_sources(root):
 def test_metrics_daily_csv_excludes_zero_filled_columns(metrics_root):
     """sleep_debt は 0 埋め列なので出さない"""
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE)
+    df = pd.read_csv(paths.METRICS_FILE)
     assert 'sleep_debt' not in df.columns
 
 
 def test_metrics_daily_csv_missing_cells_stay_empty(metrics_root):
     """記録の無い日のセルは空のまま。0 に埋めない"""
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     assert pd.isna(df.loc['2026-09-02', 'mind_score'])
     assert pd.isna(df.loc['2026-09-02', 'weight'])
 
@@ -521,14 +521,14 @@ def test_metrics_daily_csv_missing_cells_stay_empty(metrics_root):
 def test_metrics_daily_csv_is_full_overwrite(metrics_root):
     """再生成すると、既存ファイルの余分な行は消える（merge も追記もしない）"""
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    stale_path = js.METRICS_FILE
+    stale_path = paths.METRICS_FILE
     stale = pd.read_csv(stale_path, index_col='date')
     stale.loc['1999-01-01'] = stale.iloc[0]
     stale.to_csv(stale_path)
 
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
     df = pd.read_csv(stale_path, index_col='date')
     assert '1999-01-01' not in df.index
@@ -537,9 +537,9 @@ def test_metrics_daily_csv_is_full_overwrite(metrics_root):
 def test_metrics_daily_csv_readable_with_date_index_and_corr(metrics_root):
     """date を index に読め、数値列同士の corr() が例外なく通る"""
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     corr = df[['hrv', 'mind_score']].dropna().corr()
     assert corr.loc['hrv', 'mind_score'] == pytest.approx(1.0)
 
@@ -553,32 +553,32 @@ def test_metrics_frame_matches_collect_metrics_today(metrics_root):
     _seed_metrics_sources(metrics_root)
     target = dt.date(2026, 9, 3)
 
-    frame = js._metrics_frame(pd.Timestamp('2026-09-01'), pd.Timestamp(target))
+    frame = metrics._metrics_frame(pd.Timestamp('2026-09-01'), pd.Timestamp(target))
     today = frame.loc[pd.Timestamp(target)]
 
-    metrics = {m['label']: m for m in js.collect_metrics(target)}
-    assert today['hrv'] == metrics['HRV']['today']
-    assert today['rhr'] == metrics['RHR']['today']
-    assert today['breathing_rate'] == metrics['BR']['today']
-    assert today['steps'] == metrics['歩数']['today']
-    assert today['weight'] == metrics['体重']['today']
-    assert today['body_fat'] == metrics['体脂肪率']['today']
-    assert today['sleep_hours'] == metrics['睡眠時間']['today']
-    assert today['sleep_efficiency'] == metrics['睡眠効率']['today']
-    assert today['wake_count'] == metrics['中途覚醒']['today']
-    assert today['mind_score'] == metrics['主観 mind']['today']
-    assert today['body_score'] == metrics['主観 body']['today']
-    assert today['head_score'] == metrics['主観 head']['today']
-    assert today['sleep_score'] == metrics['主観 sleep']['today']
+    by_label = {m['label']: m for m in metrics.collect_metrics(target)}
+    assert today['hrv'] == by_label['HRV']['today']
+    assert today['rhr'] == by_label['RHR']['today']
+    assert today['breathing_rate'] == by_label['BR']['today']
+    assert today['steps'] == by_label['歩数']['today']
+    assert today['weight'] == by_label['体重']['today']
+    assert today['body_fat'] == by_label['体脂肪率']['today']
+    assert today['sleep_hours'] == by_label['睡眠時間']['today']
+    assert today['sleep_efficiency'] == by_label['睡眠効率']['today']
+    assert today['wake_count'] == by_label['中途覚醒']['today']
+    assert today['mind_score'] == by_label['主観 mind']['today']
+    assert today['body_score'] == by_label['主観 body']['today']
+    assert today['head_score'] == by_label['主観 head']['today']
+    assert today['sleep_score'] == by_label['主観 sleep']['today']
 
 
 # --- 夜の主観5指標（Issue #157: metrics_daily.csv / STATE.md への追加） ---
 
 def test_metrics_daily_csv_gains_five_evening_columns(metrics_root):
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     for col in ('mind_pm', 'body_pm', 'head_pm', 'satisfaction', 'achievement'):
         assert col in df.columns
 
@@ -586,9 +586,9 @@ def test_metrics_daily_csv_gains_five_evening_columns(metrics_root):
 def test_metrics_daily_csv_one_sided_day_is_empty_not_zero(metrics_root):
     """朝だけ・夜だけ記録した日で、他方の列は 0 でなく空のまま"""
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     # 2026-09-02 は夜だけ記録がある -> 朝の mind_score は空
     assert pd.isna(df.loc['2026-09-02', 'mind_score'])
     assert df.loc['2026-09-02', 'mind_pm'] == 5
@@ -601,9 +601,9 @@ def test_metrics_daily_csv_one_sided_day_is_empty_not_zero(metrics_root):
 def test_metrics_daily_csv_still_readable_with_date_index_and_corr(metrics_root):
     """5列追加後も pd.read_csv(index_col='date').corr() が例外なく動く（回帰）"""
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     corr = df.corr(numeric_only=True)
     assert 'satisfaction' in corr.columns
 
@@ -612,11 +612,11 @@ def test_collect_metrics_includes_evening_five_specs(metrics_root):
     """collect_metrics()（STATE.md の現在値表）にも夜の5指標が増える（意図した仕様）"""
     _seed_metrics_sources(metrics_root)
 
-    metrics = {m['label']: m for m in js.collect_metrics(dt.date(2026, 9, 2))}
+    by_label = {m['label']: m for m in metrics.collect_metrics(dt.date(2026, 9, 2))}
 
-    assert metrics['主観 mind(夜)']['today'] == 5.0
-    assert metrics['満足感']['today'] == 4.0
-    assert metrics['達成感']['today'] == 3.0
+    assert by_label['主観 mind(夜)']['today'] == 5.0
+    assert by_label['満足感']['today'] == 4.0
+    assert by_label['達成感']['today'] == 3.0
 
 
 # --- 予定（Google Calendar） ---
@@ -631,11 +631,11 @@ def _write_calendar(root, rows):
 
 
 def _stub_other_sections(monkeypatch):
-    monkeypatch.setattr(js, 'collect_metrics', lambda target: [])
-    monkeypatch.setattr(js, 'collect_missing', lambda target: [])
-    monkeypatch.setattr(js, 'collect_comment', lambda target: None)
-    monkeypatch.setattr(js, 'collect_bowel', lambda target: None)
-    monkeypatch.setattr(js, 'collect_last_seen', lambda target: [])
+    monkeypatch.setattr(metrics, 'collect_metrics', lambda target: [])
+    monkeypatch.setattr(skeleton, 'collect_missing', lambda target: [])
+    monkeypatch.setattr(skeleton, 'collect_comment', lambda target: None)
+    monkeypatch.setattr(skeleton, 'collect_bowel', lambda target: None)
+    monkeypatch.setattr(skeleton, 'collect_last_seen', lambda target: [])
 
 
 def test_skeleton_shows_schedule_line_for_covered_day(data_root, monkeypatch):
@@ -645,7 +645,7 @@ def test_skeleton_shows_schedule_line_for_covered_day(data_root, monkeypatch):
         'a2,primary,移動,,2026-10-14T12:20:00+09:00,2026-10-14T14:00:00+09:00,'
         'False,default,confirmed,\n',
     ])
-    out = js.render_skeleton(dt.date(2026, 10, 14))
+    out = skeleton.render_skeleton(dt.date(2026, 10, 14))
     assert '**予定**: 宿泊（終日）、移動 12:20-14:00' in out
 
 
@@ -655,10 +655,10 @@ def test_skeleton_omits_schedule_line_when_no_event(data_root, monkeypatch):
         'a1,primary,宿泊,,2026-10-13,2026-10-16,True,default,confirmed,\n',
     ])
     # 排他端の日にはかからない
-    assert '**予定**' not in js.render_skeleton(dt.date(2026, 10, 16))
+    assert '**予定**' not in skeleton.render_skeleton(dt.date(2026, 10, 16))
     # CSV が無い環境でも行を出さずに通る
     (data_root / 'data' / 'calendar' / 'events.csv').unlink()
-    assert '**予定**' not in js.render_skeleton(dt.date(2026, 10, 14))
+    assert '**予定**' not in skeleton.render_skeleton(dt.date(2026, 10, 14))
 
 
 # --- 握力（Issue #338） ---
@@ -670,9 +670,9 @@ def test_metrics_daily_csv_grip_column_keeps_unmeasured_days_empty(metrics_root)
     (metrics_root / 'data' / 'grip.csv').write_text(
         'date,updated_at,grip_kg\n2026-09-01,2026-09-01 07:00:00,39.0\n'
         '2026-09-03,2026-09-03 07:00:00,41.5\n', encoding='utf-8')
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     assert df.loc['2026-09-01', 'grip'] == 39.0
     assert pd.isna(df.loc['2026-09-02', 'grip'])
     assert df.loc['2026-09-03', 'grip'] == 41.5
@@ -680,8 +680,8 @@ def test_metrics_daily_csv_grip_column_keeps_unmeasured_days_empty(metrics_root)
 
 def test_metrics_daily_csv_without_grip_csv_has_empty_column(metrics_root):
     _seed_metrics_sources(metrics_root)
-    js.write_metrics_csv()
+    metrics.write_metrics_csv()
 
-    df = pd.read_csv(js.METRICS_FILE, index_col='date')
+    df = pd.read_csv(paths.METRICS_FILE, index_col='date')
     assert 'grip' in df.columns
     assert df['grip'].isna().all()
