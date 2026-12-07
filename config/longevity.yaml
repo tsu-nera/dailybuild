@@ -9,6 +9,8 @@
 # column が CSV に無いときはビルドが例外で止まる（typo が黙って未測定に見えるのを防ぐ）。
 # csv: body_composition は CSV でなく体組成の窓口（lib/analytics/body_composition.py）。体重は全期間、
 #   体脂肪率などは HealthPlanet の日だけ。lbm・ffmi は窓口が足す計算列。
+# csv: fitness は心肺の体力の窓口（lib/analytics/fitness.py）。AZM・安静時心拍・健診の腹囲から
+#   息が上がる運動の時間・推定 VO2peak（Nes 2011）・体力年齢（HUNT3 の年代別平均に照らす）を日ごとに出す。
 # 指標の任意項目 hazard: 余命の差（longevity_lifespan.csv）の計算に使うハザード比。
 #   ref: 基準値 / per: 刻み / hr: 値が ref から per 上がるごとの HR / cite: 出典 / clamp: [下限, 上限]（どちらも null 可）
 #   HR = hr ** ((clamp(value) - ref) / per)。研究の範囲外への直線外挿を clamp で止める。
@@ -21,12 +23,24 @@ metrics:
   - {key: body_age, card: true, name: '体内年齢（タニタ）', section: 0, unit: '歳', sources: [
       {csv: body_composition, column: 'body_age', date_column: date, kind: daily},
     ]}
+  - {key: fitness_age, card: true, name: '体力年齢', section: 0, unit: '歳', sources: [
+      {csv: fitness, column: 'fitness_age', date_column: date, kind: daily},
+    ]}
   - {key: vo2max, card: true, name: 'VO2max', section: 1, unit: 'ml/kg/min', sources: [
       {csv: data/wearable/cardio_score.csv, column: 'vo2_max', date_column: date, kind: daily},
     ],
     # combine: false は Fitbit の VO2max が安静時心拍からの推定で、rhr と同じ効果を二重に数えるから
     hazard: {ref: 35, per: 3.5, hr: 0.87, clamp: [null, 45.5], combine: false,
       cite: 'Kodama S et al. JAMA 2009;301(19):2024-35 (PMID 19454641). ref は身体活動基準2013 の40-59歳男性の基準 10 METs（平均ではない）'}}
+  # Fitbit の VO2max の代わり（2026-09 で取得が止まった）。運動をしない推定式なので安静時心拍を入力に含み、combine: false
+  - {key: vo2_nes, card: true, name: 'VO2peak（推定）', section: 1, unit: 'ml/kg/min', sources: [
+      {csv: fitness, column: 'vo2_nes', date_column: date, kind: daily},
+    ],
+    hazard: {ref: 35, per: 3.5, hr: 0.87, clamp: [null, 45.5], combine: false,
+      cite: 'Kodama S et al. JAMA 2009;301(19):2024-35 (PMID 19454641)。vo2max と同じ。値は Nes BM et al. MSSE 2011 (PMID 21502897) の非運動推定で SEE 5.7'}}
+  - {key: vigorous_min, card: true, name: '息が上がる運動', section: 1, unit: '分/日', sources: [
+      {csv: fitness, column: 'vigorous_min', date_column: date, kind: daily},
+    ]}
   - {key: rhr, card: true, name: '安静時心拍', section: 1, unit: 'bpm', sources: [
       {csv: reports/metrics_daily.csv, column: 'rhr', date_column: date, kind: daily},
     ],

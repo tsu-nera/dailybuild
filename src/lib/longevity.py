@@ -30,6 +30,7 @@ import pandas as pd
 import yaml
 
 from lib.analytics.body_composition import read_body_composition
+from lib.analytics.fitness import read_fitness
 from lib.forms_registry import RegistryError
 from lib.meditation import ARTIFACT_MAX_PCT
 
@@ -72,6 +73,7 @@ PREPROCESS: dict[str, Callable[[pd.DataFrame], pd.DataFrame]] = {
 # 体組成は経路のつなぎ方（体重は全期間・体脂肪率などは HealthPlanet だけ）と ffmi などの計算列を窓口が持つ
 LOADERS: dict[str, Callable[[Callable[[str], Path]], pd.DataFrame]] = {
     'body_composition': read_body_composition,
+    'fitness': read_fitness,
 }
 
 

@@ -158,7 +158,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "filterExpression": "key == \"age\" || key == \"life_week\" || key == \"body_age\" || key == \"life_age\"",
+          "filterExpression": "key == \"age\" || key == \"life_week\" || key == \"body_age\" || key == \"fitness_age\" || key == \"life_age\"",
           "format": "table",
           "parser": "backend",
           "refId": "A",
@@ -608,7 +608,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "dashboard-files"
       },
-      "description": "月平均（longevity_monthly.csv）。暦年齢はその月の1日時点の満年齢。体内年齢はタニタの推定で計算式は非公開なので参考値",
+      "description": "月平均（longevity_monthly.csv）。暦年齢はその月の1日時点の満年齢。体内年齢はタニタの推定で計算式は非公開なので参考値。体力年齢は推定 VO2peak（Nes 2011 の非運動推定）を HUNT3 の男性の年代別平均（Loe 2013）に照らした年齢で、誤差は ±14歳ほど。年をまたぐ変化を見る（lib/analytics/fitness.py）",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -672,6 +672,11 @@
               "type": "number"
             },
             {
+              "selector": "fitness_age",
+              "text": "体力年齢（推定 VO2peak）",
+              "type": "number"
+            },
+            {
               "selector": "calendar_age",
               "text": "暦年齢",
               "type": "number"
@@ -692,7 +697,7 @@
           }
         }
       ],
-      "title": "体内年齢（タニタ）と暦年齢（歳）",
+      "title": "体内年齢（タニタ）・体力年齢と暦年齢（歳）",
       "type": "timeseries"
     },
     {
@@ -831,7 +836,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "dashboard-files"
           },
-          "description": "月平均（longevity_monthly.csv）。値の無い月は空白（0にしない）。台帳は config/longevity.yaml",
+          "description": "月平均。Fitbit は安静時心拍からの推定で 2026-09 に取得が止まった。推定（Nes 2011）は年齢・腹囲（健診）・安静時心拍（28日平均）・運動頻度（cardio・peak に10分以上いた日の週あたり日数、28日窓）から出す非運動推定で SEE 5.7。Fitbit の安静時心拍は座った測定より低いので高めに出る",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -891,7 +896,12 @@
                 },
                 {
                   "selector": "vo2max",
-                  "text": "VO2max",
+                  "text": "Fitbit",
+                  "type": "number"
+                },
+                {
+                  "selector": "vo2_nes",
+                  "text": "推定（Nes 2011）",
                   "type": "number"
                 }
               ],
@@ -910,7 +920,7 @@
               }
             }
           ],
-          "title": "VO2max（ml/kg/min）",
+          "title": "VO2max（Fitbit・推定、ml/kg/min）",
           "type": "timeseries"
         },
         {
@@ -1464,6 +1474,93 @@
           ],
           "title": "脂質（LDL・HDL・中性脂肪）（検査の表）",
           "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "description": "月平均。心拍が Fitbit の cardio・peak ゾーン（2026年で 129bpm 以上）にいた分数（AZM は1分=2で数えるので2で割った）。推定 VO2peak の運動頻度はこの値が10分以上の日を数える",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "pointSize": 4,
+                "showPoints": "always",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 22
+          },
+          "id": 60,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "month",
+                  "text": "month",
+                  "timestampFormat": "2006-01-02",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "vigorous_min",
+                  "text": "息が上がる運動",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "dashboard-files"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "source": "url",
+              "type": "csv",
+              "url": "http://files/longevity_monthly.csv",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "息が上がる運動（cardio・peak ゾーン、分/日）",
+          "type": "timeseries"
         }
       ],
       "title": "区画1 心肺・血管",
