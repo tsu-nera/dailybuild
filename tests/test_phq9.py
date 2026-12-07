@@ -78,16 +78,25 @@ def _form(conf=CONF):
                 },
             }},
         })
+    items.append({
+        'title': phq9.COMMENT_TITLE,
+        'questionItem': {'question': {
+            'questionId': 'qid_comment',
+            'textQuestion': {'paragraph': False},
+        }},
+    })
     return {'items': items}
 
 
-def _response(timestamp, answers_by_key=None, impairment=None):
+def _response(timestamp, answers_by_key=None, impairment=None, comment=None):
     answers = {}
     answers_by_key = answers_by_key or {}
     for key, label in answers_by_key.items():
         answers[f'qid_{key}'] = {'textAnswers': {'answers': [{'value': label}]}}
     if impairment is not None:
         answers['qid_impairment'] = {'textAnswers': {'answers': [{'value': impairment}]}}
+    if comment is not None:
+        answers['qid_comment'] = {'textAnswers': {'answers': [{'value': comment}]}}
     return {'lastSubmittedTime': timestamp, 'answers': answers}
 
 
@@ -137,12 +146,12 @@ def test_build_dataframe_score_range():
 
 def test_build_dataframe_column_order_with_impairment():
     df = phq9.build_dataframe(_form(), [], CONF)
-    assert list(df.columns) == ['timestamp', 'date'] + phq9.QUESTION_KEYS + ['total', 'impairment']
+    assert list(df.columns) == ['timestamp', 'date'] + phq9.QUESTION_KEYS + ['total', 'impairment', 'comment']
 
 
 def test_build_dataframe_column_order_without_impairment():
     df = phq9.build_dataframe(_form(CONF_NO_IMPAIRMENT), [], CONF_NO_IMPAIRMENT)
-    assert list(df.columns) == ['timestamp', 'date'] + phq9.QUESTION_KEYS + ['total']
+    assert list(df.columns) == ['timestamp', 'date'] + phq9.QUESTION_KEYS + ['total', 'comment']
 
 
 def test_build_dataframe_empty_ok():
@@ -169,9 +178,20 @@ def test_build_dataframe_missing_impairment_answer_is_na():
     assert df['total'].iloc[0] == 0
 
 
+def test_build_dataframe_comment_kept_and_not_scored():
+    responses = [
+        _response('2026-08-20T10:00:00Z', dict(ALL_LOW), comment='背景の一言'),
+        _response('2026-08-27T10:00:00Z', dict(ALL_LOW)),  # 任意なので未記入あり
+    ]
+    df = phq9.build_dataframe(_form(), responses, CONF)
+    assert df['comment'].iloc[0] == '背景の一言'
+    assert pd.isna(df['comment'].iloc[1])
+    assert list(df['total']) == [0, 0]
+
+
 def test_build_dataframe_raises_on_missing_question_in_form():
     broken_form = _form()
-    broken_form['items'] = broken_form['items'][:-1]  # impairment 設問を欠落させる
+    broken_form['items'] = broken_form['items'][:-2]  # impairment 設問を欠落させる
     with pytest.raises(ValueError):
         phq9.build_dataframe(broken_form, [], CONF)
 
@@ -222,9 +242,47 @@ def test_sync_questions_matches_nine_radio_questions_by_order():
         assert update['location']['index'] == i
 
 
+def test_adding_comment_keeps_radio_question_ids():
+    """コメント欄の無い既存フォーム（ラジオ10問）に setup-form --update を
+    回しても、ラジオ10問の questionId は付け替わらず、コメント欄だけが
+    末尾に新規作成されること（過去の回答が別の設問に化けない）
+    """
+    existing_form = {'items': [
+        {**item, 'itemId': f'item{i}'}
+        for i, item in enumerate(_form()['items'][:-1])
+    ]}
+    items = phq9.build_items(CONF)
+
+    from unittest.mock import MagicMock
+    service = MagicMock()
+    captured = {}
+
+    def fake_batch_update(formId, body):
+        captured['body'] = body
+        m = MagicMock()
+        m.execute.return_value = {}
+        return m
+
+    service.forms.return_value.batchUpdate.side_effect = fake_batch_update
+
+    gforms_client.sync_questions(service, 'form1', items, existing_form=existing_form)
+
+    requests = captured['body']['requests']
+    updates = [r['updateItem'] for r in requests if 'updateItem' in r]
+    creates = [r['createItem'] for r in requests if 'createItem' in r]
+    assert [u['item']['questionItem']['question']['questionId'] for u in updates] == \
+        [f'qid_{k}' for k in phq9.QUESTION_KEYS] + ['qid_impairment']
+    assert len(creates) == 1
+    assert creates[0]['item']['title'] == phq9.COMMENT_TITLE
+    assert creates[0]['location']['index'] == 10
+    assert not any('deleteItem' in r for r in requests)
+
+
 def test_build_items_uses_radio_and_preserves_order():
     items = phq9.build_items(CONF)
-    assert len(items) == 10  # 9問 + 機能障害
+    assert len(items) == 11  # 9問 + 機能障害 + コメント
+    assert items[-1]['title'] == phq9.COMMENT_TITLE
+    assert items[-1]['questionItem']['question']['required'] is False
     for item in items[:9]:
         assert item['questionItem']['question']['choiceQuestion']['type'] == 'RADIO'
     titles = [item['title'] for item in items[:9]]
@@ -233,7 +291,7 @@ def test_build_items_uses_radio_and_preserves_order():
 
 def test_build_items_without_impairment():
     items = phq9.build_items(CONF_NO_IMPAIRMENT)
-    assert len(items) == 9
+    assert len(items) == 10  # 9問 + コメント
 
 
 # --- load_def: yaml 未設置時の親切なメッセージ ---

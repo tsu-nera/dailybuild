@@ -5,7 +5,7 @@ PHQ-9（週次）
 
 setup-form でフォームを生成し、fetch で回答を直接取得する。setup-form /
 fetch の手順は lib.forms と共通。固有処理は設問文を gitignore の yaml から
-読むこと、配点（total）、機能障害の設問、`url` サブコマンド。
+読むこと、配点（total）、機能障害の設問、末尾の自由記述、`url` サブコマンド。
 
 設問文の著作権上、config/phq9_def.yaml は追跡対象外（.gitignore 済み）。
 config/phq9_def.yaml.sample をコピーして出典から書き写すこと。
@@ -32,6 +32,11 @@ OUT_FILE = require_private_path(BASE_DIR / 'data/phq9.csv')
 # yaml の質問キー（q1〜q9）。sync_questions は同型の質問を出現順で
 # 突き合わせるため、この順序を変えてはいけない（docs/forms.md 参照）
 QUESTION_KEYS = [f'q{i}' for i in range(1, 10)]
+
+# 末尾の自由記述（任意）。PHQ-9 の設問ではない自作の欄なので、設問文を
+# gitignore の yaml でなくここに置く（iiyama と vaio の yaml がずれない）。
+# 採点しない。9問より前に置くと書いた内容が点数を引っ張るので必ず末尾
+COMMENT_TITLE = '点数の背景（任意）'
 
 
 def load_def():
@@ -65,6 +70,7 @@ def build_items(conf):
         imp = conf['impairment']
         items.append(gforms_client.radio_item(imp['question'], imp['choices'],
                                               required=False))
+    items.append(gforms_client.text_item(COMMENT_TITLE, required=False))
     return items
 
 
@@ -89,7 +95,7 @@ def build_dataframe(form, responses, conf):
     合計（total）は9問すべてに回答があるときだけ算出する。1つでも
     未回答なら NaN（未回答を0点として足さない。食品マスタの「-」＝未測定
     と同じ原則）。機能障害の設問（採点対象外）は impairment 列に生の
-    ラベルで残す。
+    ラベルで残す。自由記述は comment 列に生の文字列で残す。
     """
     by_title = gforms_client.question_id_by_title(form)
     q = conf['questions']
@@ -99,6 +105,7 @@ def build_dataframe(form, responses, conf):
     titles = [q[key] for key in QUESTION_KEYS]
     if has_impairment:
         titles = titles + [imp_title]
+    titles = titles + [COMMENT_TITLE]
     missing = [t for t in titles if t not in by_title]
     if missing:
         raise ValueError(
@@ -128,13 +135,17 @@ def build_dataframe(form, responses, conf):
             imp_vals = gforms_client.answer_values(res, by_title[imp_title])
             row['impairment'] = imp_vals[0] if imp_vals else pd.NA
 
+        comment_vals = gforms_client.answer_values(res, by_title[COMMENT_TITLE])
+        row['comment'] = comment_vals[0] if comment_vals else pd.NA
+
         rows.append(row)
 
     if unknown_all:
         print(f"警告: 定義にない選択肢 {sorted(unknown_all)}"
               f"（config/phq9_def.yaml の choices と不一致）")
 
-    value_columns = QUESTION_KEYS + ['total'] + (['impairment'] if has_impairment else [])
+    value_columns = (QUESTION_KEYS + ['total']
+                     + (['impairment'] if has_impairment else []) + ['comment'])
     columns = ['timestamp', 'date'] + value_columns
     df = pd.DataFrame(rows, columns=['timestamp'] + value_columns)
     if df.empty:
