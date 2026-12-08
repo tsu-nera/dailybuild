@@ -11,10 +11,11 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import pytest
 
-from lib import meditation
+import lib.utils.env as env_mod
 from lib.toggl import push as toggl_push
 from lib.toggl import sources as toggl_sources
 from lib.toggl.push import select_pending
+from lib.utils.env import MissingEnvError
 
 JST = ZoneInfo('Asia/Tokyo')
 
@@ -31,11 +32,18 @@ SESSION_LOG = (
 )
 
 
+@pytest.fixture(autouse=True)
+def no_env_file(tmp_path, monkeypatch):
+    """実機の .env と環境変数の SATORU_SESSION_LOG を読まない"""
+    monkeypatch.setattr(env_mod, 'ENV_FILE', tmp_path / 'no.env')
+    monkeypatch.delenv('SATORU_SESSION_LOG', raising=False)
+
+
 @pytest.fixture
 def session_log(tmp_path, monkeypatch):
     path = tmp_path / 'session_log.csv'
     path.write_text(SESSION_LOG)
-    monkeypatch.setattr(meditation, 'SATORU_SESSION_LOG', path)
+    monkeypatch.setenv('SATORU_SESSION_LOG', str(path))
     return path
 
 
@@ -72,13 +80,19 @@ def test_intervals_from_session_log(session_log):
 
 
 def test_missing_session_log_raises(tmp_path, monkeypatch):
-    monkeypatch.setattr(meditation, 'SATORU_SESSION_LOG', tmp_path / 'missing.csv')
+    monkeypatch.setenv('SATORU_SESSION_LOG', str(tmp_path / 'missing.csv'))
     with pytest.raises(FileNotFoundError):
         _intervals()
 
 
-def test_disabled_returns_empty(tmp_path, monkeypatch):
-    monkeypatch.setattr(meditation, 'SATORU_SESSION_LOG', tmp_path / 'missing.csv')
+def test_unset_setting_raises():
+    """設定が無ければ古い置き場所を黙って読まずに止まる"""
+    with pytest.raises(MissingEnvError, match='SATORU_SESSION_LOG'):
+        _intervals()
+
+
+def test_disabled_returns_empty():
+    """無効なら設定が無くても読みに行かない"""
     config = {'sources': {'satoru_meditation': {'enabled': False}}}
     assert toggl_sources.satoru_meditation_intervals(
         dt.date(2026, 11, 2), dt.date(2026, 11, 14), config, JST) == []

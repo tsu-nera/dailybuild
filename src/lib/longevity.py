@@ -14,7 +14,7 @@ source の任意項目:
   CSV が無いのは取得の故障なので落とす）
 適用の順は where → 数値化 → scale → point の同日重複の除去。where より先に重複を落とすと、
 同じ日の右目と左目が1行に潰れる。
-csv が ~/ で始まるときはリポジトリ外のファイル（resolve 側で扱う）。
+csv が $ で始まるときは設定（.env など）の値をパスとして読む（$SATORU_SESSION_LOG。resolve 側で扱う）。
 csv が LOADERS のキー（body_composition）のときは CSV でなく lib の窓口が組み立てた表を読む。
 
 指標の任意項目 hazard（ref / per / hr / cite、任意で clamp）は余命の差の計算用（build_lifespan）。
@@ -32,6 +32,7 @@ import yaml
 from lib.analytics.body_composition import read_body_composition
 from lib.analytics.fitness import read_fitness
 from lib.forms_registry import RegistryError
+from lib import meditation
 from lib.meditation import ARTIFACT_MAX_PCT
 
 LONGEVITY_YAML = Path(__file__).resolve().parents[2] / 'config' / 'longevity.yaml'
@@ -55,7 +56,8 @@ HAZARD_OPTIONAL = ('clamp', 'combine')
 SOURCE_FIELDS = ('csv', 'column', 'date_column', 'kind')
 SOURCE_OPTIONAL = ('where', 'scale', 'optional')
 
-SATORU_SESSION_LOG = '~/repo/satoru/logs/session_log.csv'
+# 台帳の csv に書く satoru の session_log の参照（パスは設定 SATORU_SESSION_LOG が持つ）
+SATORU_SESSION_LOG = '$' + meditation.SATORU_SESSION_LOG
 
 
 def _drop_artifact_sessions(df: pd.DataFrame) -> pd.DataFrame:

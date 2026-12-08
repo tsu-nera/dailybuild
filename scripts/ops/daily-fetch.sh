@@ -96,7 +96,8 @@ step "中古相場"      uv run python scripts/homebox.py market --all
 # 前日までの値で埋まる。考察・Action Plan は従来どおりレビュー（gtd の /reviewing-health）が対話後に追記し、
 # ここが書くのは skeleton マーカーの内側だけ
 step "ジャーナル骨組み" uv run python scripts/journal_skeleton.py
-# satoru（瞑想の Muse の回の結果。session_log.csv を読むだけのデータソース）。session-review が push した分を拾う
+# satoru（瞑想の種類の正本 config/meditation_types.yaml を読む）。session_log.csv は dailybuild-private にあり
+# 設定 SATORU_SESSION_LOG で読むので、ここでの pull は取得元ではない
 step "satoru"        git -C "$HOME/repo/satoru" pull --ff-only -q
 # 消耗品の正本は Notion「消耗品DB」。消耗品画面の計算（dashboard.py）が読むので、その前に CSV へ写す
 step "消耗品"        uv run python scripts/notion_consumables.py fetch
