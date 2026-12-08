@@ -10,6 +10,7 @@ from lib.dashboard.paths import (CONSUMABLES_CSV, ITEMS_CSV, MARKET_CSV, METRICS
                                  MF_ASSETS_CSV, MF_BALANCES_CSV, PURCHASE_CSVS, PURCHASE_RULES_CSV,
                                  REPO_ROOT, STOCKTAKE_CSV, TOGGL_FOCUS_CSV, WORKOUTS_CSV)
 from lib.toggl import summary as toggl_summary
+from lib.utils.env import require_env_path
 from lib.utils.private_data import require_private_path
 
 # Hevy の日時はタイムゾーンを持たない端末の時刻（日本で記録している）
@@ -35,9 +36,10 @@ def balance_tables(today: dt.date) -> dict[str, list[dict]]:
 
 
 def meditation_tables(today: dt.date) -> dict[str, list[dict]]:
-    if not meditation.SATORU_SESSION_LOG.exists():
-        raise SystemExit(f'{meditation.SATORU_SESSION_LOG} が無い（satoru を clone する）')
-    muse = meditation.build_muse(meditation.SATORU_SESSION_LOG, require_private_path(METRICS_DAILY_CSV))
+    session_log = require_private_path(meditation.satoru_session_log())
+    if not session_log.exists():
+        raise SystemExit(f'{session_log} が無い（設定 {meditation.SATORU_SESSION_LOG} の値を確かめる）')
+    muse = meditation.build_muse(session_log, require_private_path(METRICS_DAILY_CSV))
     return {**meditation.build(require_private_path(TOGGL_FOCUS_CSV), today), 'meditation_muse': muse,
             'meditation_eval': meditation.build_eval(muse, meditation.load_types())}
 
@@ -74,9 +76,9 @@ def longevity_tables(today: dt.date) -> dict[str, list[dict]]:
     metrics = longevity.load_registry()
 
     def resolve(rel: str) -> Path:
-        # ~/ はリポジトリ外（satoru の session_log。public なので private の検査を掛けない）
-        if rel.startswith('~/'):
-            return Path(rel).expanduser()
+        # $NAME は設定の値が持つパス（satoru の session_log）。private のデータなので同じ検査を掛ける
+        if rel.startswith('$'):
+            return require_private_path(require_env_path(rel[1:]))
         return require_private_path(REPO_ROOT / rel)
 
     obs = longevity.read_observations(metrics, resolve)

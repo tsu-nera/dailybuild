@@ -13,8 +13,8 @@ Track（time_entries.csv）は deprecated なので読まない。推移は Focu
 日ごと・週ごとの表は Grafana の時間範囲で期間を選ぶ（date / week_start を timestamp で読む）。
 meditation_now（今週・先週）は週単位の一覧（goals）用。
 
-Muse で測った回の結果（meditation_muse）は satoru の logs/session_log.csv を読む（データソースとしての satoru。
-dailybuild からは書かない）。satoru の session-review が push し、vaio で pull したものを読む。
+Muse で測った回の結果（meditation_muse）は satoru の session_log.csv を読む（dailybuild からは書かない）。
+置き場所はコードに持たず、設定 SATORU_SESSION_LOG（.env）から読む（satoru_session_log()）。
 pipeline_version が空の行（2026-05 以前・旧定義）は横に比べられないので入れない。
 
 サマタ評価（satoru の memory samatha-evaluation-plan）の比較用に、種類ごとのまとめ（meditation_eval）を作る。除外率が ARTIFACT_MAX_PCT 以上の回は変化の値を使わない
@@ -27,10 +27,13 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from lib.utils.env import require_env_path
+
 PROJECT = '瞑想'
 
-# satoru（PUBLIC）。vaio で pull して読む。dashboard（meditation_muse）と toggl push（satoru_meditation）が読む
-SATORU_SESSION_LOG = Path.home() / 'repo/satoru/logs/session_log.csv'
+# satoru の session_log の置き場所を持つ設定名。dashboard（meditation_muse・longevity の PAF）と
+# toggl push（satoru_meditation）が読む。既定のパスは持たない（古い置き場所を黙って読まない）
+SATORU_SESSION_LOG = 'SATORU_SESSION_LOG'
 
 DAILY_COLUMNS = ['date', 'sessions', 'total_min']
 WEEK_COLUMNS = ['week_start', 'week', 'sessions', 'days', 'total_min']
@@ -43,9 +46,16 @@ MUSE_COLUMNS = ['start', 'date', 'meditation_type', 'duration_min', 'focus_ratin
                 'hrv_mean', 'breathing_rate_bpm', 'rsa_amplitude_ms']
 EVAL_COLUMNS = ['meditation_type', 'label', 'n', 'target', 'n_rated', 'n_dropped', 'focus_median',
                 'drowsiness_median', 'tp_alpha_db_change_median', 'tp_delta_db_change_median']
-# 瞑想の種類（技法の名前）・表示名・目安の回数の正本。session_log と同じく satoru を読む
+# 瞑想の種類（技法の名前）・表示名・目安の回数の正本。satoru（コード側の設定）を読む
 SATORU_MEDITATION_TYPES = Path.home() / 'repo/satoru/config/meditation_types.yaml'
 ARTIFACT_MAX_PCT = 30.0
+
+
+def satoru_session_log() -> Path:
+    """設定 SATORU_SESSION_LOG の session_log のパス（~ は展開）。未設定なら MissingEnvError"""
+    return require_env_path(
+        SATORU_SESSION_LOG,
+        hint='satoru の session_log.csv のパス（例: ~/repo/dailybuild-private/data/satoru/session_log.csv）')
 
 
 def _week_label(d: dt.date) -> str:

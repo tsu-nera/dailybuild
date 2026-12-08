@@ -40,7 +40,7 @@ ID 体系が別なので混ぜない。キャッシュは `GET /projects`（ア�
 `fetch-focus` で入る（`focus.build_dataframe` は duration が無い/負の行を除外する）。
 
 `scripts/toggl.py push` は Google Health 睡眠（昼寝含む）と Google Health の運動セッション
-（サイクリング・筋トレ・瞑想）、Muse で測った瞑想の回（satoru の `logs/session_log.csv`）を
+（サイクリング・筋トレ・瞑想）、Muse で測った瞑想の回（satoru の `session_log.csv`。パスは .env の `SATORU_SESSION_LOG`）を
 2.0 のタイムエントリとして書き込む。書き込みも
 30req/h と仮定して `--max-writes`（既定10）で抑え、超過分は捨てずに次回へ繰り越す。
 402 はクォータ超過として止まる。

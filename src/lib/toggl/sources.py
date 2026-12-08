@@ -126,7 +126,7 @@ def googlehealth_exercise_intervals(
 def satoru_meditation_intervals(
     since: dt.date, until: dt.date, config: dict, tz: ZoneInfo,
 ) -> list[Interval]:
-    """satoru の logs/session_log.csv（Muse で測った瞑想の回）から [since, until] のInterval列を作る
+    """satoru の session_log.csv（Muse で測った瞑想の回。パスは設定 SATORU_SESSION_LOG）から [since, until] のInterval列を作る
 
     timestamp は開始時刻（JST の naive）、終わりは timestamp + duration_min 分。
     source_id は timestamp の文字列（session_log の upsert キーで再計算しても変わらない）。
@@ -138,12 +138,14 @@ def satoru_meditation_intervals(
     if not source_config.get('enabled', False):
         return []
 
-    if not meditation.SATORU_SESSION_LOG.exists():
+    session_log = meditation.satoru_session_log()
+    if not session_log.exists():
         raise FileNotFoundError(
-            f"{meditation.SATORU_SESSION_LOG} が存在しない。satoru を clone / pull してから実行すること"
+            f"{session_log} が存在しない（設定 {meditation.SATORU_SESSION_LOG} の値と、"
+            "dailybuild-private の pull を確かめる）"
         )
 
-    df = pd.read_csv(meditation.SATORU_SESSION_LOG, usecols=['timestamp', 'duration_min'],
+    df = pd.read_csv(session_log, usecols=['timestamp', 'duration_min'],
                      dtype={'timestamp': str})
     df = df[df['duration_min'].notna()]
 

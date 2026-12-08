@@ -4,7 +4,8 @@
 #   kind: daily = 月平均にする日次の値 / point = 検査ごとの点（longevity_labs.csv に縦持ち）
 #   where: 列名 → 値（文字列）。一致する行だけを使う（右目と左目、縦持ちの項目名）
 #   scale: 値に掛ける数。CSV ごとの単位の違いをそろえる（献血の WBC は 百/μL なので 100）
-#   csv が ~/ で始まるのはリポジトリ外のファイル（satoru の session_log。除外率の高い回は lib 側で落とす）
+#   csv が $ で始まるのは設定（.env など）の値が持つパス（$SATORU_SESSION_LOG = satoru の session_log。
+#   除外率の高い回は lib 側で落とす）
 # sources が空の指標は「未測定」。網羅表に空欄の行として出る。測り始めたら source を足すだけ。
 # column が CSV に無いときはビルドが例外で止まる（typo が黙って未測定に見えるのを防ぐ）。
 # csv: body_composition は CSV でなく体組成の窓口（lib/analytics/body_composition.py）。体重は全期間、
@@ -181,7 +182,7 @@ metrics:
   - {key: cystatin_c, name: 'シスタチンC', section: 6, unit: 'mg/L', sources: []}
   - {key: urinalysis, name: '尿検査', section: 6, unit: '', sources: []}
   - {key: paf, card: true, name: 'PAF（α波のピーク周波数）', section: 7, unit: 'Hz', sources: [
-      {csv: ~/repo/satoru/logs/session_log.csv, column: 'tp_iaf_hz', date_column: timestamp, kind: daily},
+      {csv: $SATORU_SESSION_LOG, column: 'tp_iaf_hz', date_column: timestamp, kind: daily},
     ]}
   - {key: phq9, name: 'PHQ-9 合計', section: 7, unit: '点', sources: [
       {csv: data/phq9.csv, column: 'total', date_column: date, kind: point},

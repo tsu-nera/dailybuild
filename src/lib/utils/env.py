@@ -94,3 +94,12 @@ def require_env(name: str, hint: str = '',
                    f"環境変数か {env_file} に書く。.env.example を参照）")
         raise MissingEnvError(f"{message}\n  {hint}" if hint else message)
     return value
+
+
+def require_env_path(name: str, hint: str = '', env_file: Path | None = None, environ=os.environ) -> Path:
+    """require_env の値をパスとして返す（~ は展開）。マシンごとに置き場所が違うファイル用
+
+    env_file は既定で呼び出し時点のモジュールの ENV_FILE（テストで差し替える）。
+    """
+    return Path(require_env(name, hint=hint, env_file=env_file if env_file is not None else ENV_FILE,
+                            environ=environ)).expanduser()

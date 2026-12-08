@@ -42,7 +42,7 @@ sources:
 
   satoru_meditation:
     enabled: true
-    # Muse で測った瞑想の回（~/repo/satoru/logs/session_log.csv）。同じ回が Fitbit の YOGA や
+    # Muse で測った瞑想の回（satoru の session_log.csv。パスは .env の SATORU_SESSION_LOG）。同じ回が Fitbit の YOGA や
     # 手入力で既に「瞑想」にあれば、区間が重なるだけで投入しない（そちらを残す）
     project: 瞑想
     description: "瞑想"
