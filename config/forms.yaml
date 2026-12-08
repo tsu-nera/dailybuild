@@ -84,6 +84,16 @@ forms:
     note: ''
     review: null
 
+  - key: girth
+    name: 胸囲・ウエスト
+    csv: data/girth.csv
+    date_column: date
+    status: active
+    cadence: weekly
+    stale_after_days: null
+    note: 読むのは scripts/strength.py（筋トレの週次レビュー）
+    review: null
+
   - key: hearing
     name: 聴力
     csv: data/hearing.csv

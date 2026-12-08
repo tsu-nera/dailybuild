@@ -55,11 +55,24 @@ def girth():
     b = pd.read_csv(DATA / "body_sizes.csv")
     for _, r in b[b.measure.isin(["胸囲", "ウエスト"])].iterrows():
         rows.append((r.date, r.measure, r.value, "body_sizes.csv"))
+    f = DATA / "girth.csv"
+    if f.exists():
+        g = pd.read_csv(f)
+        for col, name in [("chest_cm", "胸囲"), ("waist_cm", "ウエスト")]:
+            for _, r in g[g[col].notna()].iterrows():
+                rows.append((r.date, name, r[col], "フォーム"))
     print("\n## 胸囲・ウエスト（全期間）\n")
-    if rows:
-        print(pd.DataFrame(rows, columns=["日付", "部位", "cm", "出典"]).sort_values("日付").to_markdown(index=False))
-    else:
+    if not rows:
         print("記録なし")
+        return
+    df = pd.DataFrame(rows, columns=["日付", "部位", "cm", "出典"]).sort_values("日付")
+    print(df.to_markdown(index=False))
+    # 1回の値はメジャーのずれに埋もれるので、最新の測定から4週の平均で見る
+    df["日付"] = pd.to_datetime(df["日付"])
+    print()
+    for name, d in df.groupby("部位"):
+        last = d[d["日付"] > d["日付"].max() - pd.Timedelta(days=28)]
+        print(f"- {name} 4週平均: {last.cm.mean():.1f}cm（{len(last)}回、最新 {d['日付'].max():%m-%d}）")
 
 
 if __name__ == "__main__":

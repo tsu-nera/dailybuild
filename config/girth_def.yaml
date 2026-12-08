@@ -1,0 +1,28 @@
+# 胸囲・ウエスト（Google Form）の定義
+#
+# フォームは scripts/forms.py setup-form girth がこの定義から生成する。
+# 毎週1回、同じ条件で1回ずつ測る（胸囲: 乳首の高さで水平に、息を吐き切って／ウエスト: へその高さで、力を抜いて）。
+# 1回の値はメジャーのずれ（0.5〜1cm）に埋もれるので、読む側（scripts/strength.py）が4週平均で見る。
+# 無料版の Hevy には胸囲の入力欄が無いので、両方をここで取る。
+# 列・型の書き方は daily_evening_def.yaml の冒頭を参照。
+
+# setup-form が書き戻す。空なら未作成
+form_id: 16q_XsAzNkyUQtUIw7dygeWs-T3gBPhc8r_NhIEkJ-NY
+form_title: 胸囲・ウエスト
+unit: day
+
+questions:
+  - key: chest_cm
+    label: 胸囲 (cm)
+    short: 胸囲
+    column: chest_cm
+    type: number
+    required: false
+    question_id: 09de88c7
+  - key: waist_cm
+    label: ウエスト (cm)
+    short: ウエスト
+    column: waist_cm
+    type: number
+    required: false
+    question_id: 2931799c
