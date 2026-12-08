@@ -8,6 +8,11 @@ Completed フラグは live の経路に乗らない。日単位の完全性フ�
 `config/nutrition_logging.yaml` で期間ごとに記録運用を宣言し、モードに応じて
 列を欠測（NaN）にする。0埋めはしない（protein_only の calories を 0 にすると
 それ自体が直そうとしている誤表示になる）。
+
+complete の日は、yaml の `min_complete_kcal` 未満の calories を「記録漏れ」とみなし、
+protein_only と同じ列を欠測にする（protein は残す）。入れ忘れは日ごとに検出できない
+ので下限で落とす。下限を超える小さい漏れは直さない（毎日同じ癖なら維持カロリーの
+逆算で打ち消される）。
 """
 
 from pathlib import Path
@@ -18,6 +23,17 @@ import yaml
 
 # protein_only で欠測にする列（protein 以外の栄養列）
 PROTEIN_ONLY_BLANK_COLUMNS = ['calories', 'carbs', 'fat', 'fiber', 'sodium', 'water']
+
+
+def _load_config(config_path):
+    """yaml 全体を dict で読む。None・不在・空なら空 dict"""
+    if config_path is None:
+        return {}
+    path = Path(config_path)
+    if not path.exists():
+        return {}
+    with open(path, encoding='utf-8') as f:
+        return yaml.safe_load(f) or {}
 
 
 def load_logging_periods(config_path):
@@ -35,14 +51,7 @@ def load_logging_periods(config_path):
     list of dict
         periods のリスト（from, to, mode, note）。無ければ空リスト
     """
-    if config_path is None:
-        return []
-    path = Path(config_path)
-    if not path.exists():
-        return []
-    with open(path, encoding='utf-8') as f:
-        data = yaml.safe_load(f) or {}
-    return data.get('periods', []) or []
+    return _load_config(config_path).get('periods', []) or []
 
 
 def _mode_for_date(date, periods):
@@ -61,7 +70,9 @@ def load_nutrition_with_logging_mode(nutrition_csv_path, config_path=None):
     """
     `nutrition.csv` を読み、記録モード（`config/nutrition_logging.yaml`）を適用する
 
-    - `complete`: そのまま
+    - `complete`: そのまま。ただし yaml の `min_complete_kcal` があり、calories が
+      それ未満の日は記録漏れとみなし、protein 以外の栄養列を NaN にする
+      （protein と行は残す。calories が NaN の日は対象外。下限が無ければ判定しない）
     - `protein_only`: protein 以外の栄養列（calories/carbs/fat/fiber/sodium/water）
       を NaN にする（0埋めしない）
     - `unknown`: その日の行を落とす
@@ -83,13 +94,19 @@ def load_nutrition_with_logging_mode(nutrition_csv_path, config_path=None):
     df = pd.read_csv(nutrition_csv_path)
     df['date'] = pd.to_datetime(df['date'])
 
-    periods = load_logging_periods(config_path)
+    config = _load_config(config_path)
+    periods = config.get('periods', []) or []
+    min_complete_kcal = config.get('min_complete_kcal')
     modes = df['date'].apply(lambda d: _mode_for_date(d, periods))
 
     protein_only_mask = modes == 'protein_only'
     blank_columns = [c for c in PROTEIN_ONLY_BLANK_COLUMNS if c in df.columns]
     if blank_columns:
-        df.loc[protein_only_mask, blank_columns] = np.nan
+        blank_mask = protein_only_mask
+        if min_complete_kcal is not None and 'calories' in df.columns:
+            # NaN < 下限 は False なので、calories が既に欠測の日は対象外
+            blank_mask = blank_mask | ((modes == 'complete') & (df['calories'] < min_complete_kcal))
+        df.loc[blank_mask, blank_columns] = np.nan
 
     df = df[modes != 'unknown'].reset_index(drop=True)
     return df

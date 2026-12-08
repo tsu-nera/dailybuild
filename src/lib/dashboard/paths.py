@@ -11,6 +11,7 @@ SPO2_CSV = REPO_ROOT / 'data/wearable/spo2.csv'
 NUTRITION_CSV = REPO_ROOT / 'data/wearable/nutrition.csv'
 EXERCISE_CSV = REPO_ROOT / 'data/googlehealth/exercise.csv'
 GRIP_CSV = REPO_ROOT / 'data/grip.csv'
+NUTRITION_LOGGING_YAML = REPO_ROOT / 'config/nutrition_logging.yaml'  # 公開側の設定
 CSV_DIR = REPO_ROOT / 'reports/dashboard'
 TOGGL_FOCUS_CSV = REPO_ROOT / 'data/toggl/focus_entries.csv'
 METRICS_DAILY_CSV = REPO_ROOT / 'reports/metrics_daily.csv'  # journal_skeleton.py が日次で全上書き

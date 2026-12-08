@@ -3,7 +3,8 @@ dashboard.py（lib/dashboard/）のテスト
 
 画面と画面用 CSV（reports/dashboard/）の計算はテストしない（CLAUDE.md「テスト方針」）。
 ここに残すのは、STATE.md と共有する鮮度の許容日数、symlink 未マウント時の書き込み、
-全画面 JSON の静的検査と、目標画面の習慣の行の出どころ（Issue #328 の AC）だけ。習慣名は架空。
+全画面 JSON の静的検査と、目標画面の習慣の行の出どころ（Issue #328 の AC）、
+摂取カロリー列が記録モードと下限を通ること（Issue #362 の AC）だけ。習慣名は架空。
 """
 
 import datetime as dt
@@ -76,3 +77,34 @@ def test_goal_list_は習慣ごとに1行で_瞑想の決め打ちの行は無�
     assert not any(r['habit'] == '瞑想' for r in rows)
     assert {r['habit'] for r in rows} >= {'早起き', '睡眠', '筋トレ'}
     assert set(rows[0]) == set(COLUMNS['goals_list'])
+
+
+def test_daily_の_kcal_は記録モードと下限を通る(tmp_path):
+    from lib.dashboard import daily
+
+    csv = tmp_path / 'nutrition.csv'
+    csv.write_text(
+        'date,calories,carbs,fat,fiber,protein,sodium,water\n'
+        '2026-12-08,2500,200,60,20,100,3000,2000\n'
+        '2026-12-09,2500,200,60,20,100,3000,2000\n'
+        '2026-12-10,2000,200,60,20,110,3000,2000\n'
+        '2026-12-11,500,50,10,5,40,500,500\n'
+        '2026-12-12,1800,200,60,20,120,3000,2000\n'
+        '2026-12-13,1600,200,60,20,130,3000,2000\n')
+    cfg = tmp_path / 'nutrition_logging.yaml'
+    cfg.write_text(
+        'min_complete_kcal: 1200\n'
+        'periods:\n'
+        '  - {from: 2026-09-20, to: 2026-12-09, mode: protein_only}\n'
+        '  - {from: 2026-12-10, mode: complete}\n')
+
+    assert 'kcal' in COLUMNS['daily'] and 'kcal_7d' in COLUMNS['daily']
+    kcal = daily._kcal_by_day(csv, cfg)
+    # 12-09 以前（protein_only）と下限未満の 12-11 は欠測
+    assert kcal == {dt.date(2026, 12, 10): 2000.0, dt.date(2026, 12, 12): 1800.0, dt.date(2026, 12, 13): 1600.0}
+    # 有効日が4日未満の窓は出さない
+    assert daily._kcal_7d(kcal, dt.date(2026, 12, 13)) is None
+    kcal[dt.date(2026, 12, 14)] = 1400.0
+    assert daily._kcal_7d(kcal, dt.date(2026, 12, 14)) == 1700.0
+    # nutrition.csv が無くても落ちない
+    assert daily._kcal_by_day(tmp_path / 'none.csv', cfg) == {}
