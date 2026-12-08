@@ -29,7 +29,7 @@ COLUMNS = {
     # bed_h / wake_h は時計の時刻を数値にしたもの（入床は 12時より前なら +24。01:30 → 25.5）
     'daily': ['date',
               'weight', 'body_fat_rate', 'body_water_rate', 'muscle_kg', 'lbm_kg', 'ffmi',
-              'cycling_min', 'cycling_hr', 'protein_g',
+              'cycling_min', 'cycling_hr', 'protein_g', 'kcal', 'kcal_7d',
               'deep_min', 'light_min', 'rem_min', 'bed_h', 'wake_h', 'debt_h',
               'hrv', 'hrv_base', 'hrv_lo', 'hrv_hi', 'rhr', 'rhr_base', 'rhr_lo', 'rhr_hi',
               'spo2_avg', 'spo2_min', 'grip', 'grip_base'],

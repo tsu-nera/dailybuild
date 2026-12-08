@@ -22,9 +22,12 @@ def write_nutrition_csv(tmp_path, body):
     return path
 
 
-def write_config(tmp_path, periods):
+def write_config(tmp_path, periods, min_complete_kcal=None):
     path = tmp_path / 'nutrition_logging.yaml'
-    path.write_text(yaml.safe_dump({'periods': periods}, allow_unicode=True))
+    data = {'periods': periods}
+    if min_complete_kcal is not None:
+        data['min_complete_kcal'] = min_complete_kcal
+    path.write_text(yaml.safe_dump(data, allow_unicode=True))
     return path
 
 
@@ -139,3 +142,59 @@ def test_open_ended_period_covers_present(tmp_path):
 
     assert len(df) == 1
     assert np.isnan(df.iloc[0]['calories'])
+
+
+BLANKED = ['calories', 'carbs', 'fat', 'fiber', 'sodium', 'water']
+COMPLETE_2026 = [{'from': '2026-01-01', 'to': '2026-01-31', 'mode': 'complete'}]
+
+
+def test_complete_below_min_kcal_blanks_columns_but_keeps_protein(tmp_path):
+    csv_path = write_nutrition_csv(tmp_path, '2026-01-01,800,100,30,10,60,1500,1000\n')
+    config_path = write_config(tmp_path, COMPLETE_2026, min_complete_kcal=1200)
+
+    df = load_nutrition_with_logging_mode(csv_path, config_path)
+
+    assert len(df) == 1
+    row = df.iloc[0]
+    assert row['protein'] == 60
+    for col in BLANKED:
+        assert np.isnan(row[col]), f'{col} should be NaN, got {row[col]}'
+
+
+def test_complete_at_or_above_min_kcal_is_unchanged(tmp_path):
+    csv_path = write_nutrition_csv(tmp_path, (
+        '2026-01-01,1200,150,40,12,80,2000,1500\n'
+        '2026-01-02,2000,200,60,20,100,3000,2000\n'
+    ))
+    config_path = write_config(tmp_path, COMPLETE_2026, min_complete_kcal=1200)
+
+    df = load_nutrition_with_logging_mode(csv_path, config_path)
+
+    assert df['calories'].tolist() == [1200, 2000]
+    assert df['carbs'].tolist() == [150, 200]
+    assert df['protein'].tolist() == [80, 100]
+
+
+def test_complete_without_min_kcal_keeps_low_calories(tmp_path):
+    csv_path = write_nutrition_csv(tmp_path, '2026-01-01,300,30,10,5,20,500,300\n')
+    config_path = write_config(tmp_path, COMPLETE_2026)
+
+    df = load_nutrition_with_logging_mode(csv_path, config_path)
+
+    assert df.iloc[0]['calories'] == 300
+    assert df.iloc[0]['carbs'] == 30
+
+
+def test_protein_only_is_independent_of_min_kcal(tmp_path):
+    csv_path = write_nutrition_csv(tmp_path, (
+        '2026-09-20,2000,200,60,20,100,3000,2000\n'
+        '2026-09-21,500,50,10,5,90,1000,500\n'
+    ))
+    periods = [{'from': '2026-09-20', 'mode': 'protein_only'}]
+
+    with_min = load_nutrition_with_logging_mode(csv_path, write_config(tmp_path, periods, 1200))
+    without = load_nutrition_with_logging_mode(csv_path, write_config(tmp_path, periods))
+
+    pd.testing.assert_frame_equal(with_min, without)
+    assert with_min['protein'].tolist() == [100, 90]
+    assert with_min['calories'].isna().all()

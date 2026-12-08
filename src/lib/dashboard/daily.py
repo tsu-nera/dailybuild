@@ -7,15 +7,20 @@ import pandas as pd
 
 from lib import exercise_source
 from lib.analytics import activity, body_composition
+from lib.analytics.nutrition_logging import load_nutrition_with_logging_mode
 from lib.analytics.sleep.nightly import debt_by_day, main_sleep
 from lib.dashboard.columns import COLUMNS
-from lib.dashboard.paths import (EXERCISE_CSV, GRIP_CSV, NUTRITION_CSV, REPO_ROOT, SLEEP_CSV,
-                                 SPO2_CSV)
+from lib.dashboard.paths import (EXERCISE_CSV, GRIP_CSV, NUTRITION_CSV, NUTRITION_LOGGING_YAML, REPO_ROOT,
+                                 SLEEP_CSV, SPO2_CSV)
 from lib.utils.private_data import require_private_path
 
 # 握力のベースライン: 当日を除く直前の窓の中央値。点が足りない日は出さない（立ち上げ期に1-2点で帯を作らない）
 GRIP_BASE_DAYS = 28
 GRIP_BASE_MIN_POINTS = 7
+
+# 摂取カロリーの7日平均: 有効な日が7日中4日未満の窓は出さない。実績を見て直す
+KCAL_7D_WINDOW_DAYS = 7
+KCAL_7D_MIN_DAYS = 4
 
 
 def _clock_h(ts, evening: bool = False) -> float | None:
@@ -40,6 +45,24 @@ def _num(df: pd.DataFrame, day: dt.date, col: str, digits: int = 1) -> float | N
         return None
     v = pd.to_numeric(df.at[day, col], errors='coerce')
     return None if pd.isna(v) else round(float(v), digits)
+
+
+def _kcal_by_day(nutrition_csv: Path, nutrition_config: Path) -> dict[dt.date, float]:
+    """日付 → calories（記録モードと下限を適用済み）。欠測の日はキーに入れない。下限の判定は nutrition_logging 側"""
+    if not nutrition_csv.exists():
+        return {}
+    df = load_nutrition_with_logging_mode(nutrition_csv, nutrition_config)
+    df = df.assign(_date=df['date'].dt.date).drop_duplicates('_date', keep='last')
+    kcal = pd.to_numeric(df.set_index('_date')['calories'], errors='coerce').dropna()
+    return {day: round(float(v), 1) for day, v in kcal.items()}
+
+
+def _kcal_7d(kcal: dict[dt.date, float], day: dt.date) -> float | None:
+    window = [kcal[d] for i in range(KCAL_7D_WINDOW_DAYS)
+              if (d := day - dt.timedelta(days=i)) in kcal]
+    if len(window) < KCAL_7D_MIN_DAYS:
+        return None
+    return round(sum(window) / len(window), 1)
 
 
 def _sport_by_day(sessions, calc) -> dict:
@@ -70,7 +93,7 @@ def daily_table(today: dt.date, collect_detail) -> list[dict]:
 def build_daily(lo: dt.date, hi: dt.date, *, comp: pd.DataFrame, detail: list[dict], sleep_csv: Path = SLEEP_CSV,
                 spo2_csv: Path = SPO2_CSV,
                 nutrition_csv: Path = NUTRITION_CSV, exercise_csv: Path = EXERCISE_CSV,
-                grip_csv: Path = GRIP_CSV) -> list[dict]:
+                grip_csv: Path = GRIP_CSV, nutrition_config: Path = NUTRITION_LOGGING_YAML) -> list[dict]:
     """body / sleep / mind 画面の日次表。データの無い日・指標は空セル（0にしない）
 
     comp は lib.analytics.body_composition の体組成（体重は全期間・体脂肪率などは HealthPlanet の日だけ）。
@@ -84,6 +107,7 @@ def build_daily(lo: dt.date, hi: dt.date, *, comp: pd.DataFrame, detail: list[di
     comp = comp.set_index(comp['date'].dt.date)
     spo2 = _by_date(spo2_csv)
     nut = _by_date(nutrition_csv)
+    kcal = _kcal_by_day(nutrition_csv, nutrition_config)
     grip = _by_date(grip_csv)
     grip_series = (pd.to_numeric(grip['grip_kg'], errors='coerce').dropna()
                    if 'grip_kg' in grip.columns else pd.Series(dtype=float))
@@ -102,6 +126,8 @@ def build_daily(lo: dt.date, hi: dt.date, *, comp: pd.DataFrame, detail: list[di
         # nutrition.csv は記録の無い日を 0 で持つ行がある。0 kcal は記録なしとして空にする
         if (_num(nut, day, 'calories') or 0) > 0:
             row['protein_g'] = _num(nut, day, 'protein')
+        row['kcal'] = kcal.get(day)
+        row['kcal_7d'] = _kcal_7d(kcal, day)
         if day in cycling:
             row['cycling_min'] = cycling[day]['duration']
             hr = cycling[day]['avg_hr']
