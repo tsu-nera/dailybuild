@@ -10,9 +10,9 @@ periods:
     mode: unknown
     note: "完全性を判定する材料が残っていない。Cronometer 期と自作シート期が混在"
   - from: 2026-09-20
-    to: 2026-12-09
+    to: 2026-12-07
     mode: protein_only
     note: "タンパク源を含む食品だけを Cronometer に記録する。総カロリーは作れない"
-  - from: 2026-12-10
+  - from: 2026-12-08
     mode: complete
     note: "全部記録する。入れ忘れは避けられないので、下限（min_complete_kcal）未満の日は記録漏れとして落とす"
