@@ -49,6 +49,7 @@ COLUMNS = {
     'meditation_now': meditation.NOW_COLUMNS,
     'meditation_muse': meditation.MUSE_COLUMNS,
     'meditation_eval': meditation.EVAL_COLUMNS,
+    'meditation_probe': meditation.PROBE_COLUMNS,
     # 筋トレの画面（lib/analytics/workout.py）。Hevy の記録が始まった週から今週まで、記録の無い週は 0
     'strength_weeks': ['week', 'week_start', 'days', 'workouts', 'minutes', 'volume_kg', 'reps', 'sets'],
     # 筋トレの画面の上の数値カード。1行1ワークアウトで、Grafana が時間範囲で絞って数える・足す。

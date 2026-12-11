@@ -88,3 +88,24 @@ def test_read_from_env_file(tmp_path, monkeypatch):
     env_file.write_text(f'SATORU_SESSION_LOG={tmp_path}/x.csv\n')
     monkeypatch.setattr(env_mod, 'ENV_FILE', env_file)
     assert meditation.satoru_session_log() == tmp_path / 'x.csv'
+
+
+def test_build_probe_rolling_median_needs_three_sessions(tmp_path):
+    path = tmp_path / 'session_log.csv'
+    path.write_text(
+        'timestamp,pipeline_version,tp_alpha_cog_hz,tp_log_beta_alpha\n'
+        '2026-11-01 07:00:00,v3,9.0,-1.0\n'
+        '2026-11-03 07:00:00,v3,8.0,-1.2\n'
+        '2026-11-05 07:00:00,,7.0,-1.4\n'  # 旧定義の行は入れない
+        '2026-11-10 07:00:00,v3,8.6,-1.1\n'
+        '2026-12-20 07:00:00,v3,8.8,-0.9\n'  # 28日より前の回は窓から外れる
+    )
+
+    rows = meditation.build_probe(path)
+
+    assert [(r['start'], r['tp_alpha_cog_28d'], r['tp_log_beta_alpha_28d']) for r in rows] == [
+        ('2026-11-01 07:00', None, None),
+        ('2026-11-03 07:00', None, None),
+        ('2026-11-10 07:00', 8.6, -1.1),
+        ('2026-12-20 07:00', None, None),
+    ]

@@ -41,7 +41,8 @@ def meditation_tables(today: dt.date) -> dict[str, list[dict]]:
         raise SystemExit(f'{session_log} が無い（設定 {meditation.SATORU_SESSION_LOG} の値を確かめる）')
     muse = meditation.build_muse(session_log, require_private_path(METRICS_DAILY_CSV))
     return {**meditation.build(require_private_path(TOGGL_FOCUS_CSV), today), 'meditation_muse': muse,
-            'meditation_eval': meditation.build_eval(muse, meditation.load_types())}
+            'meditation_eval': meditation.build_eval(muse, meditation.load_types()),
+            'meditation_probe': meditation.build_probe(session_log)}
 
 
 def strength_tables(today: dt.date, workouts_csv: Path = WORKOUTS_CSV) -> dict[str, list[dict]]:
