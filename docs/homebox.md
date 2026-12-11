@@ -61,3 +61,4 @@
 
 - 版を上げるときは release notes を読み、`homebox.py export` を一度流して items.csv の差分を見てから日次に任せる（0.26 で API の形が変わった前例がある）。compose は版を固定している
 - `HBOX_AUTH_API_KEY_PEPPER` を変えると発行済みの API key が全部無効になる
+- API key には期限（`expiresAt`）がある。最初の鍵は30日で 2026-12-11 に切れ、全部 401 になった。今の鍵（`dailybuild-agent`）は 2031-12-11 まで。発行し直すときは `POST /users/self/api-keys`（`{"name","expiresAt"}`、ログイン token で）で期限を明示し、値は dailybuild-private の `config/secrets.env` に `sops set` で入れる
