@@ -1212,6 +1212,241 @@
       ],
       "title": "除外率（%、脳波のうち雑音で捨てた割合）",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "効果の主指標の試作。点は1回ごと、線は28日の移動中央値（3回以上）。文献では練習で下がる向き（Saggar 2012）。周波数なので装着・ゲインの影響を受けにくい。1回ごとの揺れは大きいので線で読む。季節（夏に高い）との区別は来年の夏に判定",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "hertz"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1回ごと"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8AB8FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "28日中央値"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#1F60C4",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 67
+      },
+      "id": 30,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "start",
+              "text": "start",
+              "timestampFormat": "2006-01-02 15:04",
+              "type": "timestamp"
+            },
+            {
+              "selector": "tp_alpha_cog_hz",
+              "text": "1回ごと",
+              "type": "number"
+            },
+            {
+              "selector": "tp_alpha_cog_28d",
+              "text": "28日中央値",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/meditation_probe.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "timeFrom": "180d",
+      "title": "TP の α 重心周波数（Hz、各回の 2〜8 分）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "dashboard-files"
+      },
+      "description": "補助指標の試作。β（13〜30 Hz）と α（8〜13 Hz）の比の常用対数。文献では練習で β が下がる向き（Saggar 2012、Skwara 2022）。比なのでゲインの影響を受けにくい",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1回ごと"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#FFB357",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "28日中央値"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#C4720A",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 67
+      },
+      "id": 31,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "start",
+              "text": "start",
+              "timestampFormat": "2006-01-02 15:04",
+              "type": "timestamp"
+            },
+            {
+              "selector": "tp_log_beta_alpha",
+              "text": "1回ごと",
+              "type": "number"
+            },
+            {
+              "selector": "tp_log_beta_alpha_28d",
+              "text": "28日中央値",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "dashboard-files"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "http://files/meditation_probe.csv",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "timeFrom": "180d",
+      "title": "TP の log β/α（各回の 2〜8 分）",
+      "type": "timeseries"
     }
   ],
   "refresh": "",

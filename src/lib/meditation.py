@@ -19,6 +19,9 @@ pipeline_version が空の行（2026-05 以前・旧定義）は横に比べら�
 
 サマタ評価（satoru の memory samatha-evaluation-plan）の比較用に、種類ごとのまとめ（meditation_eval）を作る。除外率が ARTIFACT_MAX_PCT 以上の回は変化の値を使わない
 （回数には数え、まとめの n_dropped に出す）。種類・表示名・目安の回数は satoru の config/meditation_types.yaml から読む。
+
+効果の主指標の試作（meditation_probe）は、session_log の観測窓（各回の経過2〜8分）の TP α 重心周波数と log β/α
+（satoru#79）。1回ごとの揺れが大きいので、その回を含む直近28日の中央値（3回以上）を添える。
 """
 
 import datetime as dt
@@ -46,6 +49,9 @@ MUSE_COLUMNS = ['start', 'date', 'meditation_type', 'duration_min', 'focus_ratin
                 'hrv_mean', 'breathing_rate_bpm', 'rsa_amplitude_ms']
 EVAL_COLUMNS = ['meditation_type', 'label', 'n', 'target', 'n_rated', 'n_dropped', 'focus_median',
                 'drowsiness_median', 'tp_alpha_db_change_median', 'tp_delta_db_change_median']
+PROBE_COLUMNS = ['start', 'tp_alpha_cog_hz', 'tp_alpha_cog_28d', 'tp_log_beta_alpha', 'tp_log_beta_alpha_28d']
+PROBE_WINDOW = '28D'
+PROBE_MIN_SESSIONS = 3
 # 瞑想の種類（技法の名前）・表示名・目安の回数の正本。satoru（コード側の設定）を読む
 SATORU_MEDITATION_TYPES = Path.home() / 'repo/satoru/config/meditation_types.yaml'
 ARTIFACT_MAX_PCT = 30.0
@@ -121,6 +127,22 @@ def build_muse(session_log_csv: Path, metrics_daily_csv: Path) -> list[dict]:
     df['tp_delta_db_change'] = df['tp_delta_db_last'] - df['tp_delta_db_first']
     df = df.sort_values('start', ascending=False)[MUSE_COLUMNS].round(2).astype(object)
     return df.where(df.notna(), None).to_dict('records')
+
+
+def build_probe(session_log_csv: Path) -> list[dict]:
+    """観測窓の TP α 重心周波数・log β/α を古い順に。*_28d はその回を含む直近28日の中央値で、3回未満なら空"""
+    df = pd.read_csv(session_log_csv, dtype={'pipeline_version': str})
+    if 'tp_alpha_cog_hz' not in df.columns:
+        return []
+    df = df[df['pipeline_version'].notna() & df['tp_alpha_cog_hz'].notna()].copy()
+    df.index = pd.to_datetime(df['timestamp'])
+    df = df.sort_index()
+    for col in ('tp_alpha_cog_hz', 'tp_log_beta_alpha'):
+        rolling = df[col].rolling(PROBE_WINDOW, min_periods=PROBE_MIN_SESSIONS).median()
+        df[col.replace('_hz', '') + '_28d'] = rolling
+    df['start'] = df.index.strftime('%Y-%m-%d %H:%M')
+    out = df[PROBE_COLUMNS].round(3).astype(object)
+    return out.where(out.notna(), None).to_dict('records')
 
 
 def _usable(row: dict) -> bool:
